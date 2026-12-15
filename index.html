@@ -1798,13 +1798,17 @@ if (sb) {
 }
 
 
-// Product image full-screen viewer (supports products loaded dynamically).
-(() => {
+// Product image full-screen viewer.
+// Wait until the complete document is parsed because the lightbox markup is below this script.
+document.addEventListener('DOMContentLoaded', () => {
   const lightbox = document.getElementById('productImageLightbox');
   const lightboxImage = document.getElementById('productImageLightboxImg');
   const closeButton = document.getElementById('productImageLightboxClose');
   const stage = document.getElementById('productImageLightboxStage');
-  if (!lightbox || !lightboxImage || !closeButton || !stage) return;
+  if (!lightbox || !lightboxImage || !closeButton || !stage) {
+    console.error('Product image viewer: required lightbox elements were not found.');
+    return;
+  }
 
   let previousOverflow = '';
   function closeProductImage() {
@@ -1812,9 +1816,11 @@ if (sb) {
     lightbox.setAttribute('aria-hidden', 'true');
     lightboxImage.removeAttribute('src');
     lightboxImage.classList.remove('is-zoomed');
-    stage.scrollTop = 0; stage.scrollLeft = 0;
+    stage.scrollTop = 0;
+    stage.scrollLeft = 0;
     document.body.style.overflow = previousOverflow;
   }
+
   function openProductImage(img) {
     const source = img.currentSrc || img.src;
     if (!source) return;
@@ -1828,16 +1834,28 @@ if (sb) {
   }
 
   document.addEventListener('click', event => {
-    const img = event.target.closest('.product-grid .product-card img');
-    if (img) { event.preventDefault(); openProductImage(img); return; }
-    if (event.target === lightbox || event.target === closeButton) closeProductImage();
-    if (event.target === lightboxImage) lightboxImage.classList.toggle('is-zoomed');
+    const target = event.target;
+    const img = target instanceof Element
+      ? target.closest('.product-grid .product-card img')
+      : null;
+
+    if (img) {
+      event.preventDefault();
+      openProductImage(img);
+      return;
+    }
+    if (target === lightbox || target === closeButton) closeProductImage();
+    if (target === lightboxImage) lightboxImage.classList.toggle('is-zoomed');
   });
+
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && lightbox.classList.contains('is-open')) closeProductImage();
+    if (event.key === 'Escape' && lightbox.classList.contains('is-open')) {
+      closeProductImage();
+    }
   });
+
   lightboxImage.addEventListener('dragstart', event => event.preventDefault());
-})();
+});
 
 </script>
 
