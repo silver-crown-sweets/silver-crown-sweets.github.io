@@ -1145,12 +1145,59 @@ body::after {
   .scs-intro-name, .scs-intro-rule, .scs-intro-crown { animation-duration: .01ms !important; }
 }
 
+
+
+/* FINAL FIX: opaque intro and a background video that stays behind the full page */
+html, body { min-height: 100%; }
+body {
+  background: transparent !important;
+  position: relative;
+  isolation: isolate;
+}
+.pastry-background-video {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  z-index: -2 !important;
+  opacity: .52 !important;
+  filter: brightness(.88) saturate(.92) !important;
+  pointer-events: none !important;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(10, 14, 19, .40) !important;
+}
+header { background: rgba(17, 22, 28, .88) !important; }
+.info-strip { background: rgba(23, 28, 34, .72) !important; }
+.products-section { background: rgba(21, 26, 32, .62) !important; }
+.order-section { background: rgba(24, 30, 36, .76) !important; }
+.product-card, .step { background: rgba(29, 35, 41, .84) !important; }
+.search-box { background: rgba(32, 38, 44, .88) !important; }
+#scsIntro {
+  background: #0b1016 !important;
+  background-image: radial-gradient(ellipse at center, #202a34 0%, #0b1016 72%) !important;
+  opacity: 1;
+  visibility: visible;
+  z-index: 2147483000 !important;
+}
+#scsIntro.scs-hide { opacity: 0 !important; visibility: hidden !important; }
+@media (max-width: 700px) {
+  .pastry-background-video { opacity: .44 !important; }
+}
 </style>
 </head>
 
 <body>
 
-<video class="pastry-background-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+<video class="pastry-background-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
   <source src="./pastry-decoration-background.mp4" type="video/mp4">
 </video>
 
@@ -1936,20 +1983,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 <script>
-// Intro sequence: brand name -> crown -> directly to the ordering section.
-window.addEventListener('load', () => {
-  const intro = document.getElementById('scsIntro');
-  document.body.style.overflow = 'hidden';
-  window.setTimeout(() => {
-    if (intro) intro.classList.add('scs-hide');
-    document.body.style.overflow = '';
+// Intro sequence: brand name -> crown -> direct entry to products.
+(function startSCSIntro() {
+  function runIntro() {
+    const intro = document.getElementById('scsIntro');
+    if (!intro || intro.dataset.started === 'yes') return;
+    intro.dataset.started = 'yes';
+    document.body.style.overflow = 'hidden';
+    const finish = () => {
+      intro.classList.add('scs-hide');
+      document.body.style.overflow = '';
+      window.setTimeout(() => {
+        if (intro && intro.parentNode) intro.remove();
+        const products = document.getElementById('products');
+        if (products) products.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 1250);
+    };
+    window.setTimeout(finish, 4700);
+    // Safety release: never leave the visitor trapped on the intro.
     window.setTimeout(() => {
-      if (intro) intro.remove();
-      const orders = document.getElementById('products');
-      if (orders) orders.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 1250);
-  }, 4800);
-});
+      if (document.body.style.overflow === 'hidden') finish();
+    }, 7000);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runIntro, { once: true });
+  } else {
+    runIntro();
+  }
+})();
 </script>
 
 </body>
