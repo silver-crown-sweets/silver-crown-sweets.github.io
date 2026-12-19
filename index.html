@@ -250,7 +250,7 @@ header {
 
 .products-section {
   padding: 90px 0;
-  background: rgba(21, 26, 32, .70);
+  background: #151a20;
 }
 
 .filters {
@@ -1092,123 +1092,10 @@ img {
   .image-lightbox__close { top: 10px; right: 10px; width: 42px; height: 42px; }
 }
 
-
-/* SILVER CROWN SWEETS cinematic entrance */
-#scsIntro {
-  position: fixed; inset: 0; z-index: 999999;
-  display: grid; place-items: center; overflow: hidden;
-  background: linear-gradient(120deg, rgba(8,12,17,.58), rgba(18,24,30,.48));
-  opacity: 1; visibility: visible;
-  transition: opacity 1.2s ease, visibility 1.2s ease;
-}
-#scsIntro.scs-hide { opacity: 0; visibility: hidden; pointer-events: none; }
-.scs-intro-inner { text-align: center; padding: 24px; }
-.scs-intro-name {
-  color: #f5f7f9; font-family: Georgia, serif;
-  font-size: clamp(25px, 5vw, 48px); font-weight: 700;
-  letter-spacing: .14em; opacity: 0;
-  text-shadow: 0 5px 28px rgba(0,0,0,.55);
-  animation: scsNameIn 1.5s ease .3s forwards;
-}
-.scs-intro-rule {
-  width: 110px; height: 1px; margin: 23px auto;
-  background: linear-gradient(90deg, transparent, #e5ebf0, transparent);
-  transform: scaleX(0); animation: scsRuleIn 1s ease 1.5s forwards;
-}
-.scs-intro-crown {
-  color: #edf2f6; font-size: clamp(76px, 13vw, 112px);
-  line-height: 1; opacity: 0; transform: translateY(12px) scale(.8);
-  filter: drop-shadow(0 0 22px rgba(230,238,245,.35));
-  animation: scsCrownIn 1.25s cubic-bezier(.2,.8,.2,1) 1.9s forwards;
-}
-@keyframes scsNameIn { to { opacity: 1; } }
-@keyframes scsRuleIn { to { transform: scaleX(1); } }
-@keyframes scsCrownIn { to { opacity: 1; transform: translateY(0) scale(1); } }
-
-/* Separate cinematic MP4 background: remains smooth without embedding a huge video in HTML. */
-body { position: relative; isolation: isolate; }
-.pastry-background-video {
-  position: fixed; inset: 0; z-index: -2; width: 100%; height: 100%;
-  object-fit: cover; object-position: center 54%; pointer-events: none;
-  opacity: .34; filter: brightness(.78) saturate(.88);
-  transform: translateZ(0);
-}
-body::after {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(115deg, rgba(10,14,19,.66), rgba(17,22,28,.60));
-}
-#scsIntro { background: linear-gradient(120deg, rgba(8,12,17,.60), rgba(18,24,30,.50)); }
-@media (max-width: 700px) {
-  .pastry-background-video { object-position: center center; opacity: .27; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .scs-intro-name, .scs-intro-rule, .scs-intro-crown { animation-duration: .01ms !important; }
-}
-
-
-
-/* FINAL FIX: opaque intro and a background video that stays behind the full page */
-html, body { min-height: 100%; }
-body {
-  background: transparent !important;
-  position: relative;
-  isolation: isolate;
-}
-.pastry-background-video {
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  height: 100dvh !important;
-  object-fit: cover !important;
-  object-position: center center !important;
-  z-index: -2 !important;
-  opacity: .52 !important;
-  filter: brightness(.88) saturate(.92) !important;
-  pointer-events: none !important;
-}
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: rgba(10, 14, 19, .40) !important;
-}
-header { background: rgba(17, 22, 28, .88) !important; }
-.info-strip { background: rgba(23, 28, 34, .72) !important; }
-.products-section { background: rgba(21, 26, 32, .62) !important; }
-.order-section { background: rgba(24, 30, 36, .76) !important; }
-.product-card, .step { background: rgba(29, 35, 41, .84) !important; }
-.search-box { background: rgba(32, 38, 44, .88) !important; }
-#scsIntro {
-  background: #0b1016 !important;
-  background-image: radial-gradient(ellipse at center, #202a34 0%, #0b1016 72%) !important;
-  opacity: 1;
-  visibility: visible;
-  z-index: 2147483000 !important;
-}
-#scsIntro.scs-hide { opacity: 0 !important; visibility: hidden !important; }
-@media (max-width: 700px) {
-  .pastry-background-video { opacity: .44 !important; }
-}
 </style>
 </head>
 
 <body>
-
-<video class="pastry-background-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
-  <source src="./pastry-decoration-background.mp4" type="video/mp4">
-</video>
-
-<div id="scsIntro" aria-label="SILVER CROWN SWEETS introduction">
-  <div class="scs-intro-inner">
-    <div class="scs-intro-name">SILVER CROWN SWEETS</div>
-    <div class="scs-intro-rule"></div>
-    <div class="scs-intro-crown" aria-hidden="true">♛</div>
-  </div>
-</div>
-
 
 <header>
   <div class="container navbar">
@@ -1475,7 +1362,7 @@ header { background: rgba(17, 22, 28, .88) !important; }
           <option value="occasions">كعكات المناسبات والأعراس</option>
           <option value="moroccan_savory">المعجنات والمملحات المغربية</option>
         </select>
-        <input id="adminProductPrice" type="text" inputmode="text" placeholder="الثمن (مثال: 150 DH أو حسب الطلب)" maxlength="120" style="padding:12px;background:#111;color:#fff;border:1px solid #59636d">
+        <input id="adminProductPrice" placeholder="الثمن (مثال: 150 DH أو حسب الطلب)" maxlength="60" style="padding:12px;background:#111;color:#fff;border:1px solid #59636d">
         <input id="adminProductImage" type="file" accept="image/*" style="padding:10px;background:#111;color:#fff;border:1px solid #59636d">
         <textarea id="adminProductDescription" placeholder="وصف المنتج" maxlength="500" rows="3" style="grid-column:1/-1;padding:12px;background:#111;color:#fff;border:1px solid #59636d"></textarea>
         <button id="adminSaveProduct" class="gold-button" type="submit" style="grid-column:1/-1">حفظ المنتج</button>
@@ -1805,7 +1692,9 @@ function escapeHTML(value) {
 }
 function formatProductPrice(value) {
   const price = String(value ?? '').trim();
-  return price || 'الثمن حسب الطلب';
+  if (!price) return 'الثمن حسب الطلب';
+  if (/\d/.test(price) && !/(\bDH\b|درهم)/i.test(price)) return `${price} DH`;
+  return price;
 }
 function renderPublicProducts(rows) {
   if (!productGrid) return;
@@ -1978,38 +1867,6 @@ document.addEventListener('DOMContentLoaded', () => {
   </div>
   <div class="image-lightbox__hint">اضغط على الصورة للتكبير أو التصغير · Esc للإغلاق</div>
 </div>
-
-
-<script>
-// Intro sequence: brand name -> crown -> direct entry to products.
-(function startSCSIntro() {
-  function runIntro() {
-    const intro = document.getElementById('scsIntro');
-    if (!intro || intro.dataset.started === 'yes') return;
-    intro.dataset.started = 'yes';
-    document.body.style.overflow = 'hidden';
-    const finish = () => {
-      intro.classList.add('scs-hide');
-      document.body.style.overflow = '';
-      window.setTimeout(() => {
-        if (intro && intro.parentNode) intro.remove();
-        const products = document.getElementById('products');
-        if (products) products.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 1250);
-    };
-    window.setTimeout(finish, 4700);
-    // Safety release: never leave the visitor trapped on the intro.
-    window.setTimeout(() => {
-      if (document.body.style.overflow === 'hidden') finish();
-    }, 7000);
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', runIntro, { once: true });
-  } else {
-    runIntro();
-  }
-})();
-</script>
 
 </body>
 </html>
