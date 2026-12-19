@@ -339,8 +339,8 @@ header {
 
 .product-info p {
   color: var(--muted);
-  font-size: 11px;
-  line-height: 1.9;
+  font-size: 14px;
+  line-height: 2;
   min-height: 42px;
   margin-bottom: 15px;
 }
@@ -359,6 +359,8 @@ header {
   line-height: 1.5;
   letter-spacing: .2px;
   white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 .order-btn {
@@ -882,8 +884,8 @@ img {
   }
 
   .product-info p {
-    font-size: 10px;
-    line-height: 1.7;
+    font-size: 13px;
+    line-height: 1.9;
     min-height: 52px;
     margin-bottom: 10px;
   }
@@ -1806,8 +1808,8 @@ function escapeHTML(value) {
 function formatProductPrice(value) {
   const price = String(value ?? '').trim();
   if (!price) return 'الثمن حسب الطلب';
-  // Add DH only when the whole value is a number; preserve any custom text exactly.
-  if (/^\d+(?:[.,]\d+)?$/.test(price)) return `${price} DH`;
+  // Put DH before numeric prices; preserve custom text exactly.
+  if (/^\d+(?:[.,]\d+)?$/.test(price)) return `DH ${price}`;
   return price;
 }
 function renderPublicProducts(rows) {
