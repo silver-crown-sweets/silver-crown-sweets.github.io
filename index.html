@@ -1475,7 +1475,7 @@ header { background: rgba(17, 22, 28, .88) !important; }
           <option value="occasions">كعكات المناسبات والأعراس</option>
           <option value="moroccan_savory">المعجنات والمملحات المغربية</option>
         </select>
-        <input id="adminProductPrice" placeholder="الثمن (مثال: 150 DH أو حسب الطلب)" maxlength="60" style="padding:12px;background:#111;color:#fff;border:1px solid #59636d">
+        <input id="adminProductPrice" type="text" inputmode="text" placeholder="الثمن (مثال: 150 DH أو حسب الطلب)" maxlength="120" style="padding:12px;background:#111;color:#fff;border:1px solid #59636d">
         <input id="adminProductImage" type="file" accept="image/*" style="padding:10px;background:#111;color:#fff;border:1px solid #59636d">
         <textarea id="adminProductDescription" placeholder="وصف المنتج" maxlength="500" rows="3" style="grid-column:1/-1;padding:12px;background:#111;color:#fff;border:1px solid #59636d"></textarea>
         <button id="adminSaveProduct" class="gold-button" type="submit" style="grid-column:1/-1">حفظ المنتج</button>
@@ -1805,9 +1805,7 @@ function escapeHTML(value) {
 }
 function formatProductPrice(value) {
   const price = String(value ?? '').trim();
-  if (!price) return 'الثمن حسب الطلب';
-  if (/\d/.test(price) && !/(\bDH\b|درهم)/i.test(price)) return `${price} DH`;
-  return price;
+  return price || 'الثمن حسب الطلب';
 }
 function renderPublicProducts(rows) {
   if (!productGrid) return;
