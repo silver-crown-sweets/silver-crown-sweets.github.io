@@ -1808,8 +1808,8 @@ function escapeHTML(value) {
 function formatProductPrice(value) {
   const price = String(value ?? '').trim();
   if (!price) return 'الثمن حسب الطلب';
-  // Put DH before numeric prices; preserve custom text exactly.
-  if (/^\d+(?:[.,]\d+)?$/.test(price)) return `DH ${price}`;
+  // Keep DH after numeric prices; preserve custom text exactly.
+  if (/^\d+(?:[.,]\d+)?$/.test(price)) return `${price} DH`;
   return price;
 }
 function renderPublicProducts(rows) {
