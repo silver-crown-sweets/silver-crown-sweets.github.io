@@ -2016,8 +2016,10 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.style.overflow = '';
       window.setTimeout(() => {
         if (intro && intro.parentNode) intro.remove();
-        const products = document.getElementById('products');
-        if (products) products.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const target = window.location.hash === '#reviews'
+          ? document.getElementById('reviews')
+          : window.location.hash === '#admin' ? document.getElementById('admin') : document.getElementById('products');
+        if (target) target.scrollIntoView({ behavior: 'auto', block: 'start' });
       }, 1250);
     };
     window.setTimeout(finish, 4700);
