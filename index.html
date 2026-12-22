@@ -2062,7 +2062,7 @@ async function pending(){
  actions.append(b);card.append(p,actions,statusText);box.append(card);
  }
 }
-el('reviewForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb){msg('الخدمة غير متاحة');return;}const b=e.currentTarget.querySelector('button');b.disabled=true;try{const comment=el('reviewComment').value.trim();if(!comment){msg('كتب رأيك أولا');return;}const {error}=await sb.from('customer_ratings').insert({stars:Number(el('reviewStars').value),comment});if(error)throw error;e.target.reset();msg('شكرا! التقييم كيتسنى الموافقة.');}catch(err){msg('تعذر إرسال التقييم: '+(err.message||'خطأ غير معروف'));}finally{b.disabled=false;}});
+el('reviewForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb){msg('الخدمة غير متاحة');return;}const b=e.currentTarget.querySelector('button');b.disabled=true;try{const comment=el('reviewComment').value.trim();if(!comment){msg('كتب رأيك أولا');return;}const {error}=await sb.from('customer_ratings').insert({stars:Number(el('reviewStars').value),comment});if(error)throw error;e.target.reset();msg('شكرا لتقييمك،غايتنا ارضاءكم');}catch(err){msg('تعذر إرسال التقييم: '+(err.message||'خطأ غير معروف'));}finally{b.disabled=false;}});
 el('goReview').onclick=()=>{el('reviewPrompt').close();location.hash='reviews';el('reviews').scrollIntoView();};
 el('closeReview').onclick=()=>el('reviewPrompt').close();
 if(location.hash==='#reviews'){el('reviews').scrollIntoView();}else if(location.hash!=='#admin'){try{const n=Number(localStorage.getItem('reviewVisits')||0)+1;localStorage.setItem('reviewVisits',String(n));if(n===3)el('reviewPrompt').showModal();}catch(e){}}
