@@ -1437,7 +1437,7 @@ header { background: rgba(17, 22, 28, .88) !important; }
   </div>
 </section>
 
-</main>
+<section id="reviews" style="padding:30px 5%;background:#171c22;color:white"><h2>تقييمات الزبناء</h2><p id="reviewSummary"></p><form id="reviewForm"><label>التقييم <select id="reviewStars" required><option value="">اختار النجوم</option><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select></label><textarea id="reviewComment" maxlength="1000" placeholder="كتب رأيك" required style="display:block;width:100%;margin:10px 0"></textarea><button class="gold-button">إرسال التقييم</button></form><p id="reviewMessage" role="status"></p><div id="reviewList"></div></section><dialog id="reviewPrompt" style="padding:24px;max-width:90%;color:#222"><p>شنو رأيك فالموقع؟</p><button id="goReview">قيّم الموقع</button> <button id="closeReview">من بعد</button></dialog></main>
 
 <footer>
   © 2026 سيلفر كراون للحلويات — SILVER CROWN SWEETS
@@ -1485,7 +1485,7 @@ header { background: rgba(17, 22, 28, .88) !important; }
       </form>
       <p id="adminStatus" style="color:#c5ccd3;margin-top:14px"></p>
       <h3 style="color:#eef2f5;margin:28px 0 12px">المنتجات الحالية</h3>
-      <div id="adminProductsList"></div>
+      <h3>تقييمات كتسنى الموافقة</h3><div id="pendingReviews"></div><div id="adminProductsList"></div>
     </div>
   </div>
 </section>
@@ -2016,5 +2016,33 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
-</body>
+<script>
+(() => {
+const el=id=>document.getElementById(id);
+const msg=t=>el('reviewMessage').textContent=t;
+async function load(){
+ if(!sb)return;
+ const {data,error}=await sb.from('customer_ratings').select('stars,comment,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(100);
+ if(error){msg('تعذر تحميل التقييمات');return;}
+ el('reviewList').replaceChildren();
+ el('reviewSummary').textContent=data.length ? data.length+' تقييمات معروضة' : 'لا توجد تقييمات منشورة بعد';
+ for(const r of data){const p=document.createElement('p');p.textContent='★'.repeat(r.stars)+' — '+r.comment;el('reviewList').append(p);}
+}
+async function pending(){
+ if(!sb)return;
+ const box=el('pendingReviews');box.replaceChildren();
+ const {data,error}=await sb.from('customer_ratings').select('id,stars,comment').eq('status','pending').order('created_at',{ascending:false});
+ if(error){box.textContent='تعذر تحميل التقييمات';return;}
+ if(!data.length){box.textContent='لا توجد تقييمات كتسنى';return;}
+ for(const r of data){const p=document.createElement('p');p.textContent='★'.repeat(r.stars)+' — '+r.comment;box.append(p);
+ for(const [label,status] of [['نشر','approved'],['رفض','rejected']]){const b=document.createElement('button');b.textContent=label;b.type='button';b.onclick=async()=>{b.disabled=true;const {error}=await sb.from('customer_ratings').update({status}).eq('id',r.id);if(error){box.append(' تعذر الحفظ');b.disabled=false;}else{await pending();await load();}};box.append(b);}}
+}
+el('reviewForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb){msg('الخدمة غير متاحة');return;}const b=e.currentTarget.querySelector('button');b.disabled=true;const {error}=await sb.from('customer_ratings').insert({stars:Number(el('reviewStars').value),comment:el('reviewComment').value.trim()});b.disabled=false;if(error){msg('تعذر إرسال التقييم: '+error.message);return;}e.target.reset();msg('شكرا! التقييم كيتسنى الموافقة.');});
+el('goReview').onclick=()=>{el('reviewPrompt').close();location.hash='reviews';el('reviews').scrollIntoView();};
+el('closeReview').onclick=()=>el('reviewPrompt').close();
+if(location.hash==='#reviews'){el('reviews').scrollIntoView();}else if(location.hash!=='#admin'){try{const n=Number(localStorage.getItem('reviewVisits')||0)+1;localStorage.setItem('reviewVisits',String(n));if(n===3)el('reviewPrompt').showModal();}catch(e){}}
+load();
+if(sb){sb.auth.getSession().then(({data})=>{if(data.session)pending();});sb.auth.onAuthStateChange((event,session)=>{if(session)setTimeout(pending,0);else el('pendingReviews').replaceChildren();});}
+})();
+</script></body>
 </html>
