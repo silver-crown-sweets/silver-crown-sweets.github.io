@@ -1201,6 +1201,8 @@ header { background: rgba(17, 22, 28, .88) !important; }
 .reviews-panel #reviewForm input{display:block;width:100%;box-sizing:border-box;background:#11171d;color:#f1f4f7;border:1px solid #65717c;border-radius:10px;padding:12px;font-size:16px}
 #reviewList .review-card{display:flex;flex-direction:column;align-items:flex-end;gap:5px;direction:rtl;text-align:right} #reviewList .review-card strong,#reviewList .review-card small,#reviewList .review-card p{display:block;margin:0} #reviewList .review-card .review-stars{align-self:flex-end}
 #reviewList .review-card small{color:#b6c0ca}
+</style><style>
+.review-photos{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.review-photos button{border:1px solid #65717c;border-radius:10px;background:#11171d;color:white;padding:3px;cursor:pointer;position:relative}.review-photos img{width:72px;height:72px;object-fit:cover;border-radius:7px;display:block}.review-photos .remove-photo{position:absolute;top:0;right:0;background:#222;color:white;border-radius:50%;padding:2px 6px}#reviewLightbox{background:#141a20;color:white;border:1px solid #65717c;border-radius:16px;padding:36px 12px 12px;max-width:94vw;max-height:94vh;overflow:hidden}#reviewLightbox::backdrop{background:#000c}#reviewBigPhoto{display:block;max-width:85vw;max-height:78vh;object-fit:contain}#reviewClosePhoto{position:absolute;top:4px;right:8px;border:0;border-radius:50%;background:#333;color:white;font-size:20px;cursor:pointer}
 </style></head>
 
 <body>
@@ -1446,7 +1448,8 @@ header { background: rgba(17, 22, 28, .88) !important; }
 <section id="reviews" class="reviews-section" aria-labelledby="reviewsTitle">
 <div class="reviews-wrap"><div class="reviews-heading"><span class="eyebrow">SILVER CROWN SWEETS</span><h2 id="reviewsTitle">تقييمات الزبناء</h2><p>شاركنا تجربتك مع حلوياتنا</p></div>
 <div class="reviews-layout"><div class="reviews-panel"><h3>آراء الزبناء</h3><p id="reviewSummary" class="review-muted"></p><div id="reviewList" class="review-list"></div></div>
-<div class="reviews-panel"><h3>كتب تقييمك</h3><form id="reviewForm"><label for="reviewName">الاسم</label><input id="reviewName" maxlength="60" required placeholder="كتب سميتك"><label for="reviewAddress">المدينة أو المنطقة (اختياري، كيبان للناس)</label><input id="reviewAddress" maxlength="100" placeholder="مثلاً بني ملال"><label for="reviewStars">التقييم بالنجوم</label><select id="reviewStars" required><option value="">اختار النجوم</option><option value="5">★★★★★ — ممتاز</option><option value="4">★★★★ — جيد جداً</option><option value="3">★★★ — جيد</option><option value="2">★★ — مقبول</option><option value="1">★ — ضعيف</option></select><label for="reviewComment">رأيك</label><textarea id="reviewComment" maxlength="1000" placeholder="كتب رأيك هنا..." required></textarea><button class="gold-button" type="submit">إرسال التقييم</button><p id="reviewMessage" role="status"></p></form></div></div></div></section>
+<div class="reviews-panel"><h3>كتب تقييمك</h3><form id="reviewForm"><label for="reviewName">الاسم</label><input id="reviewName" maxlength="60" required placeholder="كتب سميتك"><label for="reviewAddress">المدينة أو المنطقة (اختياري، كيبان للناس)</label><input id="reviewAddress" maxlength="100" placeholder="مثلاً بني ملال"><label for="reviewStars">التقييم بالنجوم</label><select id="reviewStars" required><option value="">اختار النجوم</option><option value="5">★★★★★ — ممتاز</option><option value="4">★★★★ — جيد جداً</option><option value="3">★★★ — جيد</option><option value="2">★★ — مقبول</option><option value="1">★ — ضعيف</option></select><label for="reviewComment">رأيك</label><textarea id="reviewComment" maxlength="1000" placeholder="كتب رأيك هنا..." required></textarea><label for="reviewPhotos">زيد تصاور (اختياري، حتى لـ3)</label><input id="reviewPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><div id="reviewPreviews" class="review-photos"></div><button class="gold-button" type="submit">إرسال التقييم</button><p id="reviewMessage" role="status"></p></form></div></div></div></section>
+<dialog id="reviewLightbox" aria-label="عرض الصورة"><button id="reviewClosePhoto" type="button" aria-label="إغلاق">✕</button><img id="reviewBigPhoto" alt="صورة التقييم"></dialog>
 <dialog id="reviewPrompt" style="padding:24px;max-width:90%;color:#222"><p>شنو رأيك فالموقع؟</p><button id="goReview">قيّم الموقع</button> <button id="closeReview">من بعد</button></dialog></main>
 
 <footer>
@@ -2034,7 +2037,7 @@ let reviewAdmin=false;
 function isReviewAdmin(){return reviewAdmin;}
 async function load(){
  if(!sb)return;
- const {data,error}=await sb.from('customer_ratings').select('id,stars,comment,created_at,reviewer_name,reviewer_address').eq('status','approved').order('created_at',{ascending:false}).limit(100);
+ const {data,error}=await sb.from('customer_ratings').select('id,stars,comment,created_at,reviewer_name,reviewer_address,photo_paths').eq('status','approved').order('created_at',{ascending:false}).limit(100);
  if(error){el('reviewSummary').textContent='تعذر تحميل التقييمات';return;}
  el('reviewList').replaceChildren();
  el('reviewSummary').textContent=data.length ? data.length+' تقييمات معروضة' : 'لا توجد تقييمات منشورة بعد';
@@ -2042,6 +2045,7 @@ async function load(){
  if(r.reviewer_address){const address=document.createElement('small');address.textContent=r.reviewer_address;card.append(address);}
  card.append(stars);
  card.append(p);
+ if(Array.isArray(r.photo_paths)&&r.photo_paths.length){const photos=document.createElement('div');photos.className='review-photos';for(const path of r.photo_paths.slice(0,3)){if(!/^[a-f0-9-]+\/[1-3]\.jpg$/.test(path))continue;const url=sb.storage.from('review-photos').getPublicUrl(path).data.publicUrl;const btn=document.createElement('button');btn.type='button';btn.setAttribute('aria-label','كبر الصورة');const img=document.createElement('img');img.src=url;img.alt='صورة مرفقة بالتقييم';img.loading='lazy';btn.append(img);btn.onclick=()=>{el('reviewBigPhoto').src=url;el('reviewLightbox').showModal();};photos.append(btn);}card.append(photos);}
  el('reviewList').append(card);}
 }
 async function pending(){
@@ -2062,7 +2066,20 @@ async function pending(){
  actions.append(b);card.append(p,actions,statusText);box.append(card);
  }
 }
-el('reviewForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb){msg('الخدمة غير متاحة');return;}const b=e.currentTarget.querySelector('button');b.disabled=true;try{const comment=el('reviewComment').value.trim();if(!comment){msg('كتب رأيك أولا');return;}const {error}=await sb.from('customer_ratings').insert({stars:Number(el('reviewStars').value),comment,reviewer_name:el('reviewName').value.trim(),reviewer_address:el('reviewAddress').value.trim()});if(error)throw error;e.target.reset();msg('شكرا لتقييمك،غايتنا ارضاءكم');}catch(err){msg('تعذر إرسال التقييم: '+(err.message||'خطأ غير معروف'));}finally{b.disabled=false;}});
+let selectedPhotos=[];
+function renderPhotos(){
+ const box=el('reviewPreviews');box.replaceChildren();
+ selectedPhotos.forEach((file,i)=>{const btn=document.createElement('button');btn.type='button';btn.setAttribute('aria-label','حيد الصورة');const img=document.createElement('img');const url=URL.createObjectURL(file);img.src=url;img.onload=()=>URL.revokeObjectURL(url);img.alt='معاينة';const x=document.createElement('span');x.className='remove-photo';x.textContent='×';btn.append(img,x);btn.onclick=()=>{selectedPhotos.splice(i,1);renderPhotos();};box.append(btn);});
+}
+el('reviewPhotos').addEventListener('change',e=>{const files=Array.from(e.target.files||[]);if(files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type))){msg('اختار صور JPG أو PNG أو WebP');}else if(selectedPhotos.length+files.length>3){msg('تقدر تزيد غير 3 تصاور');}else{selectedPhotos.push(...files);msg('');renderPhotos();}e.target.value='';});
+el('reviewClosePhoto').onclick=()=>el('reviewLightbox').close();
+el('reviewLightbox').addEventListener('click',e=>{if(e.target===el('reviewLightbox'))el('reviewLightbox').close();});
+async function compressPhoto(file){
+ const bitmap=await createImageBitmap(file);
+ try{const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.78));if(!blob||blob.size>2097152)throw new Error('الصورة كبيرة بزاف');return blob;}finally{bitmap.close();}
+}
+el('reviewForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb){msg('الخدمة غير متاحة');return;}const b=e.currentTarget.querySelector('button');b.disabled=true;try{const comment=el('reviewComment').value.trim();if(!comment){msg('كتب رأيك أولا');return;}const paths=[];if(selectedPhotos.length){const folder=crypto.randomUUID();for(let i=0;i<selectedPhotos.length;i++){const blob=await compressPhoto(selectedPhotos[i]);const path=folder+'/'+(i+1)+'.jpg';const {error}=await sb.storage.from('review-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;paths.push(path);}}
+ const {error}=await sb.from('customer_ratings').insert({stars:Number(el('reviewStars').value),comment,reviewer_name:el('reviewName').value.trim(),reviewer_address:el('reviewAddress').value.trim(),photo_paths:paths});if(error)throw error;e.target.reset();selectedPhotos=[];renderPhotos();msg('شكرا لتقييمك،غايتنا ارضاءكم');await load();}catch(err){msg('تعذر إرسال التقييم: '+(err.message||'خطأ غير معروف'));}finally{b.disabled=false;}});
 el('goReview').onclick=()=>{el('reviewPrompt').close();location.hash='reviews';el('reviews').scrollIntoView();};
 el('closeReview').onclick=()=>el('reviewPrompt').close();
 if(location.hash==='#reviews'){el('reviews').scrollIntoView();}else if(location.hash!=='#admin'){try{const n=Number(localStorage.getItem('reviewVisits')||0)+1;localStorage.setItem('reviewVisits',String(n));if(n===3)el('reviewPrompt').showModal();}catch(e){}}
