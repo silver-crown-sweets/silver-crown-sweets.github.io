@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="سيلفر كراون للحلويات - حلويات وكعكات فاخرة حسب الطلب بإغرم لعلام، المغرب">
 <title>SILVER CROWN SWEETS | سيلفر كراون للحلويات</title>
+<script>if(location.hash === "#reviews") document.documentElement.classList.add("reviews-entry");</script>
+<style>.reviews-entry #scsIntro{display:none!important}</style>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap');
@@ -2007,6 +2009,21 @@ document.addEventListener('DOMContentLoaded', () => {
 // Intro sequence: brand name -> crown -> direct entry to products.
 (function startSCSIntro() {
   function runIntro() {
+    if (window.location.hash === '#reviews') {
+      const intro = document.getElementById('scsIntro');
+      if (intro) intro.remove();
+      document.body.style.overflow = '';
+      const goToReviews = () => {
+        const reviews = document.getElementById('reviews');
+        if (reviews && window.location.hash === '#reviews') {
+          reviews.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
+      };
+      goToReviews();
+      window.addEventListener('load', goToReviews, { once: true });
+      window.addEventListener('pageshow', goToReviews, { once: true });
+      return;
+    }
     const intro = document.getElementById('scsIntro');
     if (!intro || intro.dataset.started === 'yes') return;
     intro.dataset.started = 'yes';
