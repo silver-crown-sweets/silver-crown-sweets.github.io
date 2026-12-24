@@ -1310,11 +1310,11 @@ header { background: rgba(17, 22, 28, .88) !important; }
 
     <div class="filters">
       <button type="button" class="filter-btn active" data-filter="all">الكل</button>
+      <button type="button" class="filter-btn" data-filter="offers">أفضل العروض</button>
       <button type="button" class="filter-btn" data-filter="birthday">كعكات أعياد الميلاد</button>
       <button type="button" class="filter-btn" data-filter="moroccan">الحلويات المغربية</button>
       <button type="button" class="filter-btn" data-filter="small_sweets">الدونات والحلويات الصغيرة</button>
       <button type="button" class="filter-btn" data-filter="occasions">كعكات المناسبات والأعراس</button>
-      <button type="button" class="filter-btn" data-filter="offers">أفضل العروض</button>
       <button type="button" class="filter-btn" data-filter="moroccan_savory">المعجنات والمملحات المغربية</button>
     </div>
 
@@ -1854,7 +1854,11 @@ function discountLabel(p) {
 }
 function renderPublicProducts(rows) {
   if (!productGrid) return;
-  const safeRows = rows || [];
+  const safeRows = [...(rows || [])].sort((a, b) => {
+    const aHasDiscount = String(a.discount_price ?? '').trim() !== '';
+    const bHasDiscount = String(b.discount_price ?? '').trim() !== '';
+    return Number(bHasDiscount) - Number(aHasDiscount);
+  });
   if (!safeRows.length) { productGrid.innerHTML = '<div class="no-results" style="display:block">لا توجد منتجات حالياً.</div>'; return; }
   productGrid.innerHTML = safeRows.map(p => `
     <article class="product-card" data-category="${escapeHTML(p.category || 'other')}" data-name="${escapeHTML(p.name)}">
