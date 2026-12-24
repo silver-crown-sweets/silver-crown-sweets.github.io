@@ -311,6 +311,7 @@ header {
 }
 
 .product-image {
+  position: relative;
   height: 210px;
   background: #272d33;
   overflow: hidden;
@@ -324,6 +325,10 @@ header {
 }
 
 .product-card:hover img { transform: scale(1.06); }
+.discount-badge { position:absolute; right:12px; bottom:12px; z-index:2; padding:8px 14px; border-radius:3px; color:#fff; background:linear-gradient(135deg,#e53935,#a90016); box-shadow:0 5px 16px #0008; font-size:13px; font-weight:900; }
+.discount-prices { display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
+.discount-old { color:#aeb7c0; font-size:12px; text-decoration:line-through; }
+.discount-new { color:#ff5a5f; font-size:21px; font-weight:900; direction:ltr; unicode-bidi:isolate; }
 
 .product-info { padding: 18px; }
 
@@ -1309,6 +1314,7 @@ header { background: rgba(17, 22, 28, .88) !important; }
       <button type="button" class="filter-btn" data-filter="moroccan">الحلويات المغربية</button>
       <button type="button" class="filter-btn" data-filter="small_sweets">الدونات والحلويات الصغيرة</button>
       <button type="button" class="filter-btn" data-filter="occasions">كعكات المناسبات والأعراس</button>
+      <button type="button" class="filter-btn" data-filter="offers">أفضل العروض</button>
       <button type="button" class="filter-btn" data-filter="moroccan_savory">المعجنات والمملحات المغربية</button>
     </div>
 
@@ -1496,8 +1502,10 @@ header { background: rgba(17, 22, 28, .88) !important; }
           <option value="small_sweets">الدونات والحلويات الصغيرة</option>
           <option value="occasions">كعكات المناسبات والأعراس</option>
           <option value="moroccan_savory">المعجنات والمملحات المغربية</option>
+          <option value="offers">أفضل العروض</option>
         </select>
-        <input id="adminProductPrice" placeholder="الثمن أو أي عبارة (مثال: 150 DH، حسب الطلب، ابتداءً من 100)" maxlength="120" style="padding:12px;background:#111;color:#fff;border:1px solid #59636d">
+        <input id="adminProductPrice" placeholder="الثمن الأصلي (مثال: 150)" maxlength="120" style="padding:12px;background:#111;color:#fff;border:1px solid #59636d">
+        <input id="adminProductDiscountPrice" placeholder="ثمن التخفيض (خليه فارغ إلا ما كاينش تخفيض)" maxlength="120" style="padding:12px;background:#111;color:#fff;border:1px solid #59636d">
         <input id="adminProductImage" type="file" accept="image/*" style="padding:10px;background:#111;color:#fff;border:1px solid #59636d">
         <textarea id="adminProductDescription" placeholder="وصف المنتج" maxlength="500" rows="3" style="grid-column:1/-1;padding:12px;background:#111;color:#fff;border:1px solid #59636d"></textarea>
         <button id="adminSaveProduct" class="gold-button" type="submit" style="grid-column:1/-1">حفظ المنتج</button>
@@ -1818,6 +1826,7 @@ function categoryLabel(category, productName = '') {
     moroccan: 'الحلويات المغربية',
     small_sweets: 'الدونات والحلويات الصغيرة',
     occasions: 'كعكات المناسبات والأعراس',
+    offers: 'أفضل العروض',
     moroccan_savory: 'المعجنات والمملحات المغربية'
   };
   return labels[normalized] || 'الدونات والحلويات الصغيرة';
@@ -1828,9 +1837,20 @@ function escapeHTML(value) {
 function formatProductPrice(value) {
   const price = String(value ?? '').trim();
   if (!price) return 'الثمن حسب الطلب';
-  // Keep DH after numeric prices; preserve custom text exactly.
   if (/^\d+(?:[.,]\d+)?$/.test(price)) return `${price} DH`;
   return price;
+}
+function renderPriceBlock(p) {
+  const oldPrice = String(p.price ?? '').trim();
+  const salePrice = String(p.discount_price ?? '').trim();
+  if (!salePrice) return `<span class="price-note">${escapeHTML(formatProductPrice(oldPrice))}</span>`;
+  return `<span class="discount-prices"><span class="discount-old">${escapeHTML(formatProductPrice(oldPrice))}</span><strong class="discount-new">${escapeHTML(formatProductPrice(salePrice))}</strong></span>`;
+}
+function discountLabel(p) {
+  const oldN = Number(String(p.price ?? '').replace(',', '.'));
+  const newN = Number(String(p.discount_price ?? '').replace(',', '.'));
+  if (Number.isFinite(oldN) && Number.isFinite(newN) && oldN > 0 && newN >= 0 && newN < oldN) return `-${Math.round((oldN-newN)/oldN*100)}% تخفيض`;
+  return 'تخفيض';
 }
 function renderPublicProducts(rows) {
   if (!productGrid) return;
@@ -1838,9 +1858,9 @@ function renderPublicProducts(rows) {
   if (!safeRows.length) { productGrid.innerHTML = '<div class="no-results" style="display:block">لا توجد منتجات حالياً.</div>'; return; }
   productGrid.innerHTML = safeRows.map(p => `
     <article class="product-card" data-category="${escapeHTML(p.category || 'other')}" data-name="${escapeHTML(p.name)}">
-      <div class="product-image"><img src="${escapeHTML(p.image_url || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=85')}" alt="${escapeHTML(p.name)}" loading="lazy"></div>
+      <div class="product-image"><img src="${escapeHTML(p.image_url || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=85')}" alt="${escapeHTML(p.name)}" loading="lazy">${p.discount_price ? `<span class="discount-badge">${escapeHTML(discountLabel(p))}</span>` : ''} </div>
       <div class="product-info"><span class="product-category">${categoryLabel(p.category, p.name)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.description || '')}</p>
-      <div class="product-bottom"><span class="price-note">${escapeHTML(formatProductPrice(p.price))}</span><button type="button" class="order-btn" data-product="${escapeHTML(p.name)}">اطلب الآن</button></div></div>
+      <div class="product-bottom">${renderPriceBlock(p)}<button type="button" class="order-btn" data-product="${escapeHTML(p.name)}">اطلب الآن</button></div></div>
     </article>`).join('');
   productGrid.querySelectorAll('.order-btn').forEach(btn => btn.addEventListener('click', () => openOrderModal(btn.dataset.product)));
   filterProducts();
@@ -1856,7 +1876,7 @@ function renderAdminProducts() {
   const list = document.getElementById('adminProductsList');
   list.innerHTML = managedProducts.map(p => `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #59636d">
     <img src="${escapeHTML(p.image_url || '')}" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:5px;background:#111">
-    <div style="flex:1;min-width:130px"><strong>${escapeHTML(p.name)}</strong><div style="color:#aeb7c0;font-size:12px">${escapeHTML(p.price || 'حسب الطلب')}</div></div>
+    <div style="flex:1;min-width:130px"><strong>${escapeHTML(p.name)}</strong><div style="color:#aeb7c0;font-size:12px">${escapeHTML(p.discount_price ? (p.price + ' DH ← ' + p.discount_price + ' DH (تخفيض)') : (p.price || 'حسب الطلب'))}</div></div>
     <button type="button" class="outline-button" data-edit="${escapeHTML(p.id)}">تعديل</button>
     <button type="button" class="outline-button" data-delete="${escapeHTML(p.id)}">حذف</button>
   </div>`).join('') || '<p>لا توجد منتجات بعد.</p>';
@@ -1869,6 +1889,7 @@ function startEdit(id) {
   document.getElementById('adminProductName').value = p.name || '';
   document.getElementById('adminProductCategory').value = normalizeCategory(p.category);
   document.getElementById('adminProductPrice').value = p.price || '';
+  document.getElementById('adminProductDiscountPrice').value = p.discount_price || '';
   document.getElementById('adminProductDescription').value = p.description || '';
   document.getElementById('adminCancelEdit').hidden = false;
   document.getElementById('adminSaveProduct').textContent = 'حفظ التعديلات';
@@ -1898,7 +1919,7 @@ adminForm.addEventListener('submit', async event => {
     const file = document.getElementById('adminProductImage').files[0];
     const existing = managedProducts.find(p => String(p.id) === String(editingProductId));
     const image_url = file ? await uploadProductImage(file) : (existing?.image_url || null);
-    const payload = {name:document.getElementById('adminProductName').value.trim(),category:document.getElementById('adminProductCategory').value,price:document.getElementById('adminProductPrice').value.trim(),description:document.getElementById('adminProductDescription').value.trim(),image_url};
+    const payload = {name:document.getElementById('adminProductName').value.trim(),category:document.getElementById('adminProductCategory').value,price:document.getElementById('adminProductPrice').value.trim(),discount_price:document.getElementById('adminProductDiscountPrice').value.trim() || null,description:document.getElementById('adminProductDescription').value.trim(),image_url};
     const result = editingProductId ? await sb.from('products').update(payload).eq('id',editingProductId) : await sb.from('products').insert(payload);
     if (result.error) throw result.error;
     resetAdminForm(); await loadPublicProducts(); renderAdminProducts(); adminStatus.textContent = 'تحفظ المنتج بنجاح وولا ظاهر فالموقع.';
