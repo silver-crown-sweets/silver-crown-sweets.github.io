@@ -1215,7 +1215,41 @@ header { background: rgba(17, 22, 28, .88) !important; }
 #reviewForm #reviewPhotos{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
 #reviewForm #reviewPhotos:focus-visible{outline:2px solid #fff}
 #reviewPhotoCount{font-size:13px;margin:5px 0}
-</style></head>
+</style>
+<style id="admin-mobile-responsive">
+/* Responsive private admin panel */
+#admin { box-sizing:border-box; width:100%; padding:clamp(22px,5vw,55px) 0 !important; overflow-x:hidden; }
+#admin .container { width:min(100% - 32px,850px) !important; max-width:850px !important; margin-inline:auto !important; }
+#admin .section-title { font-size:clamp(27px,5vw,42px); line-height:1.35; }
+#admin #adminLoginBox, #admin #adminDashboard { box-sizing:border-box; width:100%; min-width:0; border-radius:14px; }
+#admin #adminDashboard { padding:clamp(14px,3.5vw,24px) !important; }
+#admin #adminProductForm { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+#admin input, #admin select, #admin textarea { box-sizing:border-box; min-width:0; max-width:100%; width:100%; border-radius:9px; font:inherit; font-size:16px; }
+#admin button { min-height:44px; max-width:100%; white-space:normal; }
+#adminProductsList > div { min-width:0; }
+#adminProductsList img { flex:0 0 58px; }
+#adminProductsList button { padding:9px 13px; }
+#pendingReviews { max-width:100%; overflow-wrap:anywhere; }
+@media (max-width:600px) {
+  #admin { padding:24px 0 !important; }
+  #admin .container { width:calc(100% - 24px) !important; }
+  #admin .section-title { margin:8px 0 12px; }
+  #admin .section-subtitle { font-size:14px; line-height:1.8; padding-inline:4px; }
+  #admin #adminLoginBox { padding:17px !important; }
+  #admin #adminDashboard { padding:14px !important; }
+  #admin #adminProductForm { grid-template-columns:minmax(0,1fr) !important; gap:10px !important; }
+  #admin #adminProductForm textarea, #admin #adminProductForm button { grid-column:1 !important; }
+  #admin #adminDashboard > div:first-child { align-items:stretch !important; }
+  #admin #adminDashboard > div:first-child h3 { font-size:18px; }
+  #admin #adminLogoutBtn { width:100%; }
+  #adminProductsList > div { display:grid !important; grid-template-columns:52px minmax(0,1fr) !important; gap:9px !important; align-items:center !important; }
+  #adminProductsList img { width:52px !important; height:52px !important; grid-row:span 2; }
+  #adminProductsList > div > div { min-width:0 !important; overflow-wrap:anywhere; }
+  #adminProductsList button { width:100%; grid-column:2; }
+  #admin h3 { overflow-wrap:anywhere; }
+}
+</style>
+</head>
 
 <body>
 
