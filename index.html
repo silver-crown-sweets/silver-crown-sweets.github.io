@@ -1881,8 +1881,12 @@ function renderPriceBlock(p) {
   return `<span class="discount-prices"><span class="discount-old">${escapeHTML(formatProductPrice(oldPrice))}</span><strong class="discount-new">${escapeHTML(formatProductPrice(salePrice))}</strong></span>`;
 }
 function discountLabel(p) {
-  const oldN = Number(String(p.price ?? '').replace(',', '.'));
-  const newN = Number(String(p.discount_price ?? '').replace(',', '.'));
+  const readAmount = value => {
+    const match = String(value ?? '').trim().replace(',', '.').match(/^\s*(\d+(?:\.\d+)?)/);
+    return match ? Number(match[1]) : NaN;
+  };
+  const oldN = readAmount(p.price);
+  const newN = readAmount(p.discount_price);
   if (Number.isFinite(oldN) && Number.isFinite(newN) && oldN > 0 && newN >= 0 && newN < oldN) return `-${Math.round((oldN-newN)/oldN*100)}% تخفيض`;
   return 'تخفيض';
 }
