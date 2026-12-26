@@ -1932,6 +1932,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <script>
 (() => {
 const el=id=>document.getElementById(id);
+let selectedPhotos = [];
 const msg=t=>el('reviewMessage').textContent=t;
 async function load(){
  if(!sb)return;
