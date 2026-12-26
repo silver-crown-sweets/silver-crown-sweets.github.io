@@ -106,12 +106,24 @@
     const SUPABASE_URL = 'https://zspzfaultwsnrhcfapbh.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_kdhxybQ2u1GeQdBAuXYlXQ_s8v417dk';
     const ADMIN_UID = '983dbb68-22ca-4f60-b5ae-4f141fa7a916';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const el = id => document.getElementById(id);
     const loginBox = el('loginBox');
     const dashboard = el('dashboard');
     const loginMessage = el('loginMessage');
     const productMessage = el('productMessage');
+
+    // Keep the login form from doing a native page reload if the Supabase
+    // library failed to load on this device or network.
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+      loginMessage.textContent = 'تعذر تحميل خدمة تسجيل الدخول. تأكد من اتصال الإنترنت ثم حدّث الصفحة.';
+      el('loginForm').addEventListener('submit', event => {
+        event.preventDefault();
+        loginMessage.textContent = 'خدمة تسجيل الدخول مازال ما تحمّلاتش. حدّث الصفحة وحاول من جديد.';
+      });
+      return;
+    }
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let products = [];
     let editingId = null;
 
