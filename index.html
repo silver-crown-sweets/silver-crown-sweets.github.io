@@ -1218,39 +1218,7 @@ header { background: rgba(17, 22, 28, .88) !important; }
 #reviewForm #reviewPhotos:focus-visible{outline:2px solid #fff}
 #reviewPhotoCount{font-size:13px;margin:5px 0}
 </style>
-<style id="admin-mobile-responsive">
-/* Responsive private admin panel */
-#admin { box-sizing:border-box; width:100%; padding:clamp(22px,5vw,55px) 0 !important; overflow-x:hidden; }
-#admin .container { width:min(100% - 32px,850px) !important; max-width:850px !important; margin-inline:auto !important; }
-#admin .section-title { font-size:clamp(27px,5vw,42px); line-height:1.35; }
-#admin #adminLoginBox, #admin #adminDashboard { box-sizing:border-box; width:100%; min-width:0; border-radius:14px; }
-#admin #adminDashboard { padding:clamp(14px,3.5vw,24px) !important; }
-#admin #adminProductForm { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
-#admin input, #admin select, #admin textarea { box-sizing:border-box; min-width:0; max-width:100%; width:100%; border-radius:9px; font:inherit; font-size:16px; }
-#admin button { min-height:44px; max-width:100%; white-space:normal; }
-#adminProductsList > div { min-width:0; }
-#adminProductsList img { flex:0 0 58px; }
-#adminProductsList button { padding:9px 13px; }
-#pendingReviews { max-width:100%; overflow-wrap:anywhere; }
-@media (max-width:600px) {
-  #admin { padding:24px 0 !important; }
-  #admin .container { width:calc(100% - 24px) !important; }
-  #admin .section-title { margin:8px 0 12px; }
-  #admin .section-subtitle { font-size:14px; line-height:1.8; padding-inline:4px; }
-  #admin #adminLoginBox { padding:17px !important; }
-  #admin #adminDashboard { padding:14px !important; }
-  #admin #adminProductForm { grid-template-columns:minmax(0,1fr) !important; gap:10px !important; }
-  #admin #adminProductForm textarea, #admin #adminProductForm button { grid-column:1 !important; }
-  #admin #adminDashboard > div:first-child { align-items:stretch !important; }
-  #admin #adminDashboard > div:first-child h3 { font-size:18px; }
-  #admin #adminLogoutBtn { width:100%; }
-  #adminProductsList > div { display:grid !important; grid-template-columns:52px minmax(0,1fr) !important; gap:9px !important; align-items:center !important; }
-  #adminProductsList img { width:52px !important; height:52px !important; grid-row:span 2; }
-  #adminProductsList > div > div { min-width:0 !important; overflow-wrap:anywhere; }
-  #adminProductsList button { width:100%; grid-column:2; }
-  #admin h3 { overflow-wrap:anywhere; }
-}
-</style>
+
 </head>
 
 <body>
@@ -1448,47 +1416,7 @@ header { background: rgba(17, 22, 28, .88) !important; }
 
 <!-- نافذة الطلب -->
 
-<section id="admin" class="admin-section" style="display:none;padding:55px 0;background:#171c22;border-top:1px solid #c5ccd333">
-  <div class="container" style="max-width:850px">
-    <p class="eyebrow" style="text-align:center">PRIVATE CONTROL PANEL</p>
-    <h2 class="section-title">لوحة إدارة المنتجات</h2>
-    <p class="section-subtitle">هذه الصفحة مخصصة لصاحب الموقع فقط. تسجيل الدخول يتم عبر حساب الإدارة، وليس بكلمة سر مكتوبة داخل الموقع.</p>
-    <div id="adminLoginBox" style="max-width:440px;margin:auto;background:#1d2329;padding:24px;border:1px solid #c5ccd355">
-      <label for="adminEmail">البريد الإلكتروني</label>
-      <input id="adminEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني ديال الإدارة" style="width:100%;padding:12px;margin:8px 0 14px;background:#111;color:#fff;border:1px solid #59636d">
-      <label for="adminPassword">كلمة السر</label>
-      <input id="adminPassword" type="password" autocomplete="current-password" placeholder="كلمة سر الإدارة" style="width:100%;padding:12px;margin:8px 0 16px;background:#111;color:#fff;border:1px solid #59636d">
-      <button id="adminLoginBtn" class="gold-button" type="button" style="width:100%">دخول الإدارة</button>
-      <p id="adminLoginMessage" style="color:#c5ccd3;margin-top:12px;font-size:13px"></p>
-    </div>
-    <div id="adminDashboard" hidden style="background:#1d2329;padding:24px;border:1px solid #c5ccd355">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px">
-        <h3 style="color:#eef2f5">إضافة أو تعديل منتج</h3>
-        <button id="adminLogoutBtn" type="button" class="outline-button">تسجيل الخروج</button>
-      </div>
-      <form id="adminProductForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-        <input id="adminProductName" required maxlength="100" placeholder="اسم المنتج" style="padding:12px;background:#111;color:#fff;border:1px solid #59636d">
-        <select id="adminProductCategory" required style="padding:12px;background:#111;color:#fff;border:1px solid #59636d">
-          <option value="birthday">كعكات أعياد الميلاد</option>
-          <option value="moroccan">الحلويات المغربية</option>
-          <option value="small_sweets">الدونات والحلويات الصغيرة</option>
-          <option value="occasions">كعكات المناسبات والأعراس</option>
-          <option value="moroccan_savory">المعجنات والمملحات المغربية</option>
-          <option value="offers">أفضل العروض</option>
-        </select>
-        <input id="adminProductPrice" placeholder="الثمن الأصلي (مثال: 150)" maxlength="120" style="padding:12px;background:#111;color:#fff;border:1px solid #59636d">
-        <input id="adminProductDiscountPrice" placeholder="ثمن التخفيض (خليه فارغ إلا ما كاينش تخفيض)" maxlength="120" style="padding:12px;background:#111;color:#fff;border:1px solid #59636d">
-        <input id="adminProductImage" type="file" accept="image/*" style="padding:10px;background:#111;color:#fff;border:1px solid #59636d">
-        <textarea id="adminProductDescription" placeholder="وصف المنتج" maxlength="500" rows="3" style="grid-column:1/-1;padding:12px;background:#111;color:#fff;border:1px solid #59636d"></textarea>
-        <button id="adminSaveProduct" class="gold-button" type="submit" style="grid-column:1/-1">حفظ المنتج</button>
-        <button id="adminCancelEdit" type="button" class="outline-button" hidden style="grid-column:1/-1">إلغاء التعديل</button>
-      </form>
-      <p id="adminStatus" style="color:#c5ccd3;margin-top:14px"></p>
-      <h3 style="color:#eef2f5;margin:28px 0 12px">المنتجات الحالية</h3>
-      <h3>إدارة التقييمات المنشورة</h3><div id="pendingReviews"></div><div id="adminProductsList"></div>
-    </div>
-  </div>
-</section>
+
 
 <div class="modal" id="orderModal">
   <div class="modal-content">
@@ -1597,7 +1525,6 @@ header { background: rgba(17, 22, 28, .88) !important; }
 
 const filterButtons = document.querySelectorAll('.filter-btn');
 const searchInput = document.getElementById('searchInput');
-const noResults = document.getElementById('noResults');
 
 let currentFilter = 'all';
 
@@ -1780,12 +1707,6 @@ const supabaseReady = window.supabase && SUPABASE_URL.startsWith('https://') && 
 const sb = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 const productGrid = document.querySelector('.product-grid');
 const initialProductMarkup = productGrid ? productGrid.innerHTML : '';
-const adminLoginBox = document.getElementById('adminLoginBox');
-const adminDashboard = document.getElementById('adminDashboard');
-const adminLoginMessage = document.getElementById('adminLoginMessage');
-const adminStatus = document.getElementById('adminStatus');
-const adminForm = document.getElementById('adminProductForm');
-let editingProductId = null;
 let managedProducts = [];
 
 function categoryLabel(category, productName = '') {
@@ -1878,90 +1799,9 @@ async function loadPublicProducts() {
   managedProducts = data || [];
   renderPublicProducts(managedProducts);
 }
-function renderAdminProducts() {
-  const list = document.getElementById('adminProductsList');
-  list.innerHTML = managedProducts.map(p => `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #59636d">
-    <img src="${escapeHTML(p.image_url || '')}" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:5px;background:#111">
-    <div style="flex:1;min-width:130px"><strong>${escapeHTML(p.name)}</strong><div style="color:#aeb7c0;font-size:12px">${escapeHTML(p.discount_price ? (p.price + ' DH ← ' + p.discount_price + ' DH (تخفيض)') : (p.price || 'حسب الطلب'))}</div></div>
-    <button type="button" class="outline-button" data-edit="${escapeHTML(p.id)}">تعديل</button>
-    <button type="button" class="outline-button" data-delete="${escapeHTML(p.id)}">حذف</button>
-  </div>`).join('') || '<p>لا توجد منتجات بعد.</p>';
-  list.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => startEdit(b.dataset.edit)));
-  list.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => deleteProduct(b.dataset.delete)));
-}
-function startEdit(id) {
-  const p = managedProducts.find(x => String(x.id) === String(id)); if (!p) return;
-  editingProductId = p.id;
-  document.getElementById('adminProductName').value = p.name || '';
-  document.getElementById('adminProductCategory').value = normalizeCategory(p.category);
-  document.getElementById('adminProductPrice').value = p.price || '';
-  document.getElementById('adminProductDiscountPrice').value = p.discount_price || '';
-  document.getElementById('adminProductDescription').value = p.description || '';
-  document.getElementById('adminCancelEdit').hidden = false;
-  document.getElementById('adminSaveProduct').textContent = 'حفظ التعديلات';
-  adminStatus.textContent = 'كتعدل دابا: ' + p.name;
-}
-function resetAdminForm() { editingProductId = null; adminForm.reset(); document.getElementById('adminCancelEdit').hidden = true; document.getElementById('adminSaveProduct').textContent = 'حفظ المنتج'; }
-async function deleteProduct(id) {
-  if (!confirm('واش متأكد بغيتي تحذف هاد المنتج؟')) return;
-  const { error } = await sb.from('products').delete().eq('id', id);
-  if (error) { adminStatus.textContent = 'وقع خطأ: ' + error.message; return; }
-  adminStatus.textContent = 'تم حذف المنتج.'; await loadPublicProducts(); renderAdminProducts();
-}
-async function uploadProductImage(file) {
-  if (!file) return null;
-  if (!file.type.startsWith('image/')) throw new Error('اختار صورة فقط.');
-  if (file.size > 5 * 1024 * 1024) throw new Error('حجم الصورة خاصو يكون أقل من 5MB.');
-  const ext = (file.name.split('.').pop() || 'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase();
-  const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-  const { error } = await sb.storage.from('product-images').upload(path, file, {upsert:false,contentType:file.type});
-  if (error) throw error;
-  return sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
-}
-adminForm.addEventListener('submit', async event => {
-  event.preventDefault(); if (!sb) return;
-  const save = document.getElementById('adminSaveProduct'); save.disabled = true; adminStatus.textContent = 'كنحفظ المنتج...';
-  try {
-    const file = document.getElementById('adminProductImage').files[0];
-    const existing = managedProducts.find(p => String(p.id) === String(editingProductId));
-    const image_url = file ? await uploadProductImage(file) : (existing?.image_url || null);
-    const payload = {name:document.getElementById('adminProductName').value.trim(),category:document.getElementById('adminProductCategory').value,price:document.getElementById('adminProductPrice').value.trim(),discount_price:document.getElementById('adminProductDiscountPrice').value.trim() || null,description:document.getElementById('adminProductDescription').value.trim(),image_url};
-    const result = editingProductId ? await sb.from('products').update(payload).eq('id',editingProductId) : await sb.from('products').insert(payload);
-    if (result.error) throw result.error;
-    resetAdminForm(); await loadPublicProducts(); renderAdminProducts(); adminStatus.textContent = 'تحفظ المنتج بنجاح وولا ظاهر فالموقع.';
-  } catch (err) { adminStatus.textContent = 'ما قدرناش نحفظو: ' + (err.message || 'خطأ غير معروف'); }
-  finally { save.disabled = false; }
-});
-// Admin section is only displayed when the URL hash is #admin.
-const adminSection = document.getElementById('admin');
-function handleAdminRoute() {
-  const showAdmin = window.location.hash === '#admin';
-  adminSection.style.display = showAdmin ? 'block' : 'none';
-  if (showAdmin) setTimeout(() => adminSection.scrollIntoView({behavior:'smooth'}), 50);
-}
-window.addEventListener('hashchange', handleAdminRoute);
-handleAdminRoute();
-
-document.getElementById('adminCancelEdit').addEventListener('click', resetAdminForm);
-document.getElementById('adminLoginBtn').addEventListener('click', async () => {
-  if (!sb) { adminLoginMessage.textContent = 'خاص إعداد رابط Supabase والمفتاح العمومي فالكود قبل تسجيل الدخول.'; return; }
-  adminLoginMessage.textContent = 'كنتحقق من المعلومات...';
-  const email = document.getElementById('adminEmail').value.trim();
-  const password = document.getElementById('adminPassword').value;
-  const { error } = await sb.auth.signInWithPassword({email,password});
-  if (error) { adminLoginMessage.textContent = 'تعذر الدخول: تأكد من البريد وكلمة السر ديال الإدارة.'; return; }
-  adminLoginBox.hidden = true; adminDashboard.hidden = false; await loadPublicProducts(); renderAdminProducts();
-});
-document.getElementById('adminLogoutBtn').addEventListener('click', async () => { if (sb) await sb.auth.signOut(); adminDashboard.hidden = true; adminLoginBox.hidden = false; adminLoginMessage.textContent = 'تم تسجيل الخروج.'; });
-if (sb) {
-  loadPublicProducts();
-  sb.auth.getSession().then(({data}) => { if (data.session) { adminLoginBox.hidden = true; adminDashboard.hidden = false; loadPublicProducts().then(renderAdminProducts); } });
-} else {
-  adminLoginMessage.textContent = 'لوحة الإدارة مضافة، وباقي ربط إعدادات المشروع لتفعيلها.';
-}
+if (sb) loadPublicProducts();
 
 
-// Product image full-screen viewer.
 // Wait until the complete document is parsed because the lightbox markup is below this script.
 document.addEventListener('DOMContentLoaded', () => {
   const lightbox = document.getElementById('productImageLightbox');
@@ -2062,7 +1902,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (intro && intro.parentNode) intro.remove();
         const target = window.location.hash === '#reviews'
           ? document.getElementById('reviews')
-          : window.location.hash === '#admin' ? document.getElementById('admin') : document.getElementById('products');
+          : document.getElementById('products');
         if (target) target.scrollIntoView({ behavior: 'auto', block: 'start' });
       }, 1250);
     };
@@ -2084,8 +1924,6 @@ document.addEventListener('DOMContentLoaded', () => {
 (() => {
 const el=id=>document.getElementById(id);
 const msg=t=>el('reviewMessage').textContent=t;
-let reviewAdmin=false;
-function isReviewAdmin(){return reviewAdmin;}
 async function load(){
  if(!sb)return;
  const {data,error}=await sb.from('customer_ratings').select('id,stars,comment,created_at,reviewer_name,reviewer_address,photo_paths').eq('status','approved').order('created_at',{ascending:false}).limit(100);
@@ -2099,25 +1937,7 @@ async function load(){
  if(Array.isArray(r.photo_paths)&&r.photo_paths.length){const photos=document.createElement('div');photos.className='review-photos';for(const path of r.photo_paths.slice(0,3)){if(!/^[a-f0-9-]+\/[1-3]\.jpg$/.test(path))continue;const url=sb.storage.from('review-photos').getPublicUrl(path).data.publicUrl;const btn=document.createElement('button');btn.type='button';btn.setAttribute('aria-label','كبر الصورة');const img=document.createElement('img');img.src=url;img.alt='صورة مرفقة بالتقييم';img.loading='lazy';btn.append(img);btn.onclick=()=>{el('reviewBigPhoto').src=url;el('reviewLightbox').showModal();};photos.append(btn);}card.append(photos);}
  el('reviewList').append(card);}
 }
-async function pending(){
- if(!sb)return;
- const box=el('pendingReviews');box.replaceChildren();
- const {data,error}=await sb.from('customer_ratings').select('id,stars,comment,status').order('created_at',{ascending:false});
- if(error){box.textContent='تعذر تحميل التقييمات';return;}
- if(!data.length){box.textContent='لا توجد تقييمات';return;}
- for(const r of data){
- const card=document.createElement('div');card.className='review-card';
- const p=document.createElement('p');p.textContent='★'.repeat(Math.min(5,Math.max(0,Number(r.stars)||0)))+' — '+r.comment;
- const actions=document.createElement('div');actions.className='review-actions';
- const b=document.createElement('button');b.type='button';b.textContent='حذف التقييم';
- const statusText=document.createElement('p');statusText.setAttribute('role','status');
- b.onclick=async()=>{if(!confirm('واش متأكد بغيتي تحيد هاد التقييم؟'))return;b.disabled=true;
- try{const {data:deleted,error}=await sb.from('customer_ratings').delete().eq('id',r.id).select('id');if(error)throw error;if(!deleted||!deleted.length)throw new Error('ما تحيدش التقييم، تأكد من حساب الإدارة');await pending();await load();}
- catch(err){statusText.textContent='تعذر الحذف: '+(err.message||'خطأ غير معروف');b.disabled=false;}};
- actions.append(b);card.append(p,actions,statusText);box.append(card);
- }
-}
-let selectedPhotos=[];
+
 function renderPhotos(){
  const box=el('reviewPreviews');box.replaceChildren();el('reviewPhotoCount').textContent=selectedPhotos.length ? 'عدد الصور المختارة: '+selectedPhotos.length : 'لم يتم اختيار صور';
  selectedPhotos.forEach((file,i)=>{const btn=document.createElement('button');btn.type='button';btn.setAttribute('aria-label','حيد الصورة');const img=document.createElement('img');const url=URL.createObjectURL(file);img.src=url;img.onload=()=>URL.revokeObjectURL(url);img.alt='معاينة';const x=document.createElement('span');x.className='remove-photo';x.textContent='×';btn.append(img,x);btn.onclick=()=>{selectedPhotos.splice(i,1);renderPhotos();};box.append(btn);});
@@ -2133,14 +1953,6 @@ el('reviewForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb){
  const {error}=await sb.from('customer_ratings').insert({stars:Number(el('reviewStars').value),comment,reviewer_name:el('reviewName').value.trim(),reviewer_address:el('reviewAddress').value.trim(),photo_paths:paths,status:'pending'});if(error)throw error;e.target.reset();selectedPhotos=[];renderPhotos();msg('شكراً لتقييمك، سيتم نشره بعد المراجعة.');await load();}catch(err){msg('تعذر إرسال التقييم: '+(err.message||'خطأ غير معروف'));}finally{b.disabled=false;}});
 if(location.hash==='#reviews'){el('reviews').scrollIntoView();}
 load();
-if(sb){
- const syncReviewAdmin=session=>{
-  reviewAdmin=!!session&&session.user.id==='983dbb68-22ca-4f60-b5ae-4f141fa7a916';
-  setTimeout(()=>{load();if(reviewAdmin)pending();else el('pendingReviews').replaceChildren();},0);
- };
- sb.auth.getSession().then(({data})=>syncReviewAdmin(data.session));
- sb.auth.onAuthStateChange((event,session)=>syncReviewAdmin(session));
-}
 })();
 </script></body>
 </html>
