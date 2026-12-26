@@ -209,9 +209,9 @@
       try {
         const result = await sb.auth.signInWithPassword({email:el('email').value.trim(),password:el('password').value});
         if (result.error) throw result.error;
-        setMessage(loginMessage,'تم التحقق من الحساب، جارٍ فتح لوحة الإدارة...');
+        await applySession(result.data.session);
       } catch (error) {
-        setMessage(loginMessage,'تعذر الدخول: ' + (error.message || 'تحقق من البريد الإلكتروني وكلمة السر.'));
+        setMessage(loginMessage,'تعذر الدخول. تأكد من البريد الإلكتروني وكلمة السر.');
       } finally {
         button.disabled = false;
       }
@@ -327,17 +327,12 @@
     el('reviewList').addEventListener('click',handleReviewClick);
     el('approvedReviewList').addEventListener('click',handleReviewClick);
 
-    // Use one source of truth for session changes. Running getSession()
-    // alongside INITIAL_SESSION can race with a fresh sign-in and hide the dashboard.
-    sb.auth.onAuthStateChange((event,session) => {
-      if (!['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT','TOKEN_REFRESHED','USER_UPDATED'].includes(event)) return;
-      setTimeout(async () => {
-        try {
-          await applySession(session);
-        } catch (error) {
-          setMessage(loginMessage,'وقع مشكل أثناء فتح لوحة الإدارة: ' + (error.message || 'حاول تحديث الصفحة.'));
-        }
-      },0);
+    sb.auth.getSession().then(({data,error}) => {
+      if (error) { setMessage(loginMessage,'تعذر التحقق من الجلسة.'); return; }
+      applySession(data.session);
+    });
+    sb.auth.onAuthStateChange((_event,session) => {
+      setTimeout(() => applySession(session),0);
     });
   })();
   </script>
