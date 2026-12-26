@@ -155,6 +155,7 @@
         '</strong><div class="muted">' + escapeHTML(r.reviewer_address || '') + '</div>' +
         '<div>' + '★'.repeat(Math.max(0,Math.min(5,Number(r.stars)||0))) + '</div><p>' +
         escapeHTML(r.comment) + '</p><div class="review-photo-list">' + photos + '</div></div><div class="actions">' +
+        '<button type="button" data-review-edit="' + escapeHTML(r.id) + '">تعديل</button>' +
         '<button type="button" data-review-action="approved" data-review-id="' + escapeHTML(r.id) + '">نشر</button>' +
         '<button type="button" class="secondary" data-review-action="rejected" data-review-id="' + escapeHTML(r.id) + '">رفض</button>' +
         '<button type="button" class="danger" data-review-delete="' + escapeHTML(r.id) + '">حذف</button></div></div>';
@@ -292,8 +293,37 @@
     });
 
     el('reviewList').addEventListener('click', async event => {
+      const edit = event.target.closest('[data-review-edit]');
       const action = event.target.closest('[data-review-action]');
       const remove = event.target.closest('[data-review-delete]');
+      if (edit) {
+        const reviewId = edit.dataset.reviewEdit;
+        const review = (await sb.from('customer_ratings').select('id,stars,comment').eq('id',reviewId).maybeSingle());
+        if (review.error || !review.data) {
+          setMessage(productMessage,'تعذر تحميل التقييم للتعديل.');
+          return;
+        }
+        const nextStarsText = window.prompt('عدّل عدد النجوم من 1 إلى 5:',String(review.data.stars));
+        if (nextStarsText === null) return;
+        const nextStars = Number(nextStarsText);
+        if (!Number.isInteger(nextStars) || nextStars < 1 || nextStars > 5) {
+          setMessage(productMessage,'عدد النجوم خاصو يكون بين 1 و5.');
+          return;
+        }
+        const nextComment = window.prompt('عدّل نص التقييم:',review.data.comment || '');
+        if (nextComment === null) return;
+        if (!nextComment.trim() || nextComment.trim().length > 1000) {
+          setMessage(productMessage,'التقييم خاصو يكون بين حرف واحد و1000 حرف.');
+          return;
+        }
+        edit.disabled = true;
+        const saved = await sb.from('customer_ratings')
+          .update({stars:nextStars,comment:nextComment.trim()})
+          .eq('id',reviewId).select('id').maybeSingle();
+        if (saved.error) setMessage(productMessage,'تعذر حفظ التعديل: ' + saved.error.message);
+        else if (!saved.data) setMessage(productMessage,'ما تبدل والو. تأكد من صلاحية حساب الإدارة.');
+        else { setMessage(productMessage,'تم تعديل التقييم بنجاح.'); await loadReviews(); }
+      }
       if (action) {
         action.disabled = true;
         const result = await sb.from('customer_ratings').update({status:action.dataset.reviewAction}).eq('id',action.dataset.reviewId).select('id').maybeSingle();
