@@ -1617,26 +1617,23 @@ function filterProducts() {
   const search = searchInput.value.trim().toLowerCase();
   let visibleCount = 0;
 
-  document.querySelectorAll('.product-grid .product-card').forEach(card => {
+  productGrid?.querySelectorAll('.product-card').forEach(card => {
     const category = normalizeCategory(card.dataset.category, `${card.dataset.name || ''} ${card.querySelector('h3')?.textContent || ''}`);
     const name = (card.dataset.name || '').toLowerCase();
     const title = (card.querySelector('h3')?.textContent || '').toLowerCase();
-
-    const matchesCategory =
-      currentFilter === 'all' || category === currentFilter;
-
-    const matchesSearch =
-      name.includes(search) || title.includes(search);
-
+    const hasDiscount = card.dataset.hasDiscount === 'true';
+    const matchesCategory = currentFilter === 'all' ||
+      (currentFilter === 'offers' && (category === 'offers' || hasDiscount)) ||
+      category === currentFilter;
+    const matchesSearch = name.includes(search) || title.includes(search);
     const visible = matchesCategory && matchesSearch;
-
     card.hidden = !visible;
     card.style.display = visible ? '' : 'none';
-
     if (visible) visibleCount++;
   });
 
-  if (noResults) noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+  const emptyState = productGrid?.querySelector('#noResults');
+  if (emptyState) emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
 }
 
 filterButtons.forEach(button => {
@@ -1828,6 +1825,24 @@ function discountLabel(p) {
   if (Number.isFinite(oldN) && Number.isFinite(newN) && oldN > 0 && newN >= 0 && newN < oldN) return `-${Math.round((oldN-newN)/oldN*100)}% تخفيض`;
   return 'تخفيض';
 }
+function syncCategoryFilters(rows) {
+  const counts = new Map();
+  (rows || []).forEach(p => {
+    const category = normalizeCategory(p.category, p.name);
+    counts.set(category, (counts.get(category) || 0) + 1);
+    if (String(p.discount_price ?? '').trim() !== '' && category !== 'offers') {
+      counts.set('offers', (counts.get('offers') || 0) + 1);
+    }
+  });
+  filterButtons.forEach(button => {
+    const key = button.dataset.filter;
+    button.hidden = key !== 'all' && (counts.get(key) || 0) === 0;
+  });
+  if (currentFilter !== 'all' && (counts.get(currentFilter) || 0) === 0) {
+    currentFilter = 'all';
+    filterButtons.forEach(button => button.classList.toggle('active', button.dataset.filter === 'all'));
+  }
+}
 function renderPublicProducts(rows) {
   if (!productGrid) return;
   const safeRows = [...(rows || [])].sort((a, b) => {
@@ -1835,13 +1850,17 @@ function renderPublicProducts(rows) {
     const bHasDiscount = String(b.discount_price ?? '').trim() !== '';
     return Number(bHasDiscount) - Number(aHasDiscount);
   });
-  if (!safeRows.length) { productGrid.innerHTML = '<div class="no-results" style="display:block">لا توجد منتجات في هذا القسم حالياً.</div>'; return; }
+  syncCategoryFilters(safeRows);
+  if (!safeRows.length) {
+    productGrid.innerHTML = '<div class="no-results" id="noResults" style="display:block">لا توجد منتجات في هذا القسم حالياً.</div>';
+    return;
+  }
   productGrid.innerHTML = safeRows.map(p => `
-    <article class="product-card" data-category="${escapeHTML(p.category || 'other')}" data-name="${escapeHTML(p.name)}">
+    <article class="product-card" data-category="${escapeHTML(p.category || 'other')}" data-name="${escapeHTML(p.name)}" data-has-discount="${String(p.discount_price ?? '').trim() !== ''}">
       <div class="product-image">${p.image_url ? `<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy">` : `<div class="product-image-placeholder" role="img" aria-label="لا توجد صورة لهذا المنتج">الصورة غير متوفرة</div>`}${p.discount_price ? `<span class="discount-badge">${escapeHTML(discountLabel(p))}</span>` : ''}</div>
       <div class="product-info"><span class="product-category">${categoryLabel(p.category, p.name)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.description || '')}</p>
       <div class="product-bottom">${renderPriceBlock(p)}<button type="button" class="order-btn" data-product="${escapeHTML(p.name)}">اطلب الآن</button></div></div>
-    </article>`).join('');
+    </article>`).join('') + '<div class="no-results" id="noResults" style="display:none">لا توجد منتجات في هذا القسم حالياً.</div>';
   productGrid.querySelectorAll('.order-btn').forEach(btn => btn.addEventListener('click', () => openOrderModal(btn.dataset.product)));
   filterProducts();
 }
