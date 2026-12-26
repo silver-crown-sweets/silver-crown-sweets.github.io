@@ -1734,8 +1734,7 @@ function formatPriceValue(value) {
   return price;
 }
 function formatProductPrice(value) {
-  const price = formatPriceValue(value);
-  return price === 'يرجى الاستفسار عن الثمن' ? price : `ابتداءً من ${price}`;
+  return formatPriceValue(value);
 }
 function renderPriceBlock(p) {
   const oldPrice = String(p.price ?? '').trim();
