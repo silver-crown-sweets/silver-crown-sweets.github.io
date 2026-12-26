@@ -141,19 +141,24 @@
 
     async function loadReviews() {
       const result = await sb.from('customer_ratings')
-        .select('id,stars,comment,created_at,reviewer_name,reviewer_address,status')
+        .select('id,stars,comment,created_at,reviewer_name,reviewer_address,status,photo_paths')
         .eq('status','pending').order('created_at',{ascending:false});
       if (result.error) throw result.error;
       const rows = result.data || [];
-      el('reviewList').innerHTML = rows.map(r =>
-        '<div class="item"><div class="details"><strong>' + escapeHTML(r.reviewer_name || 'زبون') +
+      el('reviewList').innerHTML = rows.map(r => {
+        const photos = Array.isArray(r.photo_paths) ? r.photo_paths.slice(0,3).map(path => {
+          if (!/^[a-f0-9-]+\/[1-3]\.jpg$/.test(path)) return '';
+          const url = sb.storage.from('review-photos').getPublicUrl(path).data.publicUrl;
+          return '<a href="' + escapeHTML(url) + '" target="_blank" rel="noopener"><img src="' + escapeHTML(url) + '" alt="صورة مرفقة بالتقييم" loading="lazy" style="width:90px;height:90px;object-fit:cover;border-radius:9px;margin:6px 6px 0 0"></a>';
+        }).join('') : '';
+        return '<div class="item"><div class="details"><strong>' + escapeHTML(r.reviewer_name || 'زبون') +
         '</strong><div class="muted">' + escapeHTML(r.reviewer_address || '') + '</div>' +
         '<div>' + '★'.repeat(Math.max(0,Math.min(5,Number(r.stars)||0))) + '</div><p>' +
-        escapeHTML(r.comment) + '</p></div><div class="actions">' +
+        escapeHTML(r.comment) + '</p><div class="review-photo-list">' + photos + '</div></div><div class="actions">' +
         '<button type="button" data-review-action="approved" data-review-id="' + escapeHTML(r.id) + '">نشر</button>' +
         '<button type="button" class="secondary" data-review-action="rejected" data-review-id="' + escapeHTML(r.id) + '">رفض</button>' +
-        '<button type="button" class="danger" data-review-delete="' + escapeHTML(r.id) + '">حذف</button></div></div>'
-      ).join('') || '<p>ما كاين حتى تقييم كيتسنى المراجعة.</p>';
+        '<button type="button" class="danger" data-review-delete="' + escapeHTML(r.id) + '">حذف</button></div></div>';
+      }).join('') || '<p>ما كاين حتى تقييم كيتسنى المراجعة.</p>';
     }
 
     async function refreshDashboard() {
@@ -291,9 +296,10 @@
       const remove = event.target.closest('[data-review-delete]');
       if (action) {
         action.disabled = true;
-        const result = await sb.from('customer_ratings').update({status:action.dataset.reviewAction}).eq('id',action.dataset.reviewId);
+        const result = await sb.from('customer_ratings').update({status:action.dataset.reviewAction}).eq('id',action.dataset.reviewId).select('id').maybeSingle();
         if (result.error) setMessage(productMessage,'تعذر تحديث التقييم: ' + result.error.message);
-        else { setMessage(productMessage,'تم تحديث حالة التقييم.'); await loadReviews(); }
+        else if (!result.data) setMessage(productMessage,'لم يتم تغيير التقييم. تأكد من صلاحية حساب الإدارة ثم أعد المحاولة.');
+        else { setMessage(productMessage,action.dataset.reviewAction === 'approved' ? 'تم نشر التقييم بنجاح.' : 'تم رفض التقييم.'); await loadReviews(); }
       }
       if (remove) {
         if (!window.confirm('واش متأكد بغيتي تحذف هاد التقييم؟')) return;
