@@ -1056,6 +1056,8 @@ img {
 
 
 
+.product-image-placeholder{height:100%;min-height:145px;display:grid;place-items:center;background:linear-gradient(135deg,#202830,#11171d);color:#b6c0ca;font-size:14px;text-align:center;padding:12px}
+
 /* Product image lightbox */
 .product-grid .product-card img {
   cursor: zoom-in;
@@ -1356,71 +1358,7 @@ header { background: rgba(17, 22, 28, .88) !important; }
       placeholder="ابحث عن منتج...">
 
     <div class="product-grid">
-
-      <article class="product-card" data-category="occasions" data-name="كعكة زفاف أعراس">
-        <div class="product-image">
-          <img src="https://images.unsplash.com/photo-1535254973040-607b474cb50d?auto=format&fit=crop&w=900&q=85" alt="كعكة زفاف" loading="lazy">
-        </div>
-        <div class="product-info">
-          <span class="product-category">كعكات المناسبات والأعراس</span>
-          <h3>كعكة الزفاف</h3>
-          <p>كعكة أنيقة تضفي لمسة من الجمال على يومكم المميز.</p>
-          <div class="product-bottom">
-            <span class="price-note">الثمن حسب الطلب</span>
-            <button type="button" class="order-btn" data-product="كعكة الزفاف">اطلب الآن</button>
-          </div>
-        </div>
-      </article>
-
-      <article class="product-card" data-category="birthday" data-name="كعكة عيد ميلاد">
-        <div class="product-image">
-          <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=85" alt="كعكة عيد ميلاد" loading="lazy">
-        </div>
-        <div class="product-info">
-          <span class="product-category">كعكات أعياد الميلاد</span>
-          <h3>كعكة عيد الميلاد</h3>
-          <p>تصميم مميز حسب ذوقكم للاحتفال بأجمل اللحظات.</p>
-          <div class="product-bottom">
-            <span class="price-note">الثمن حسب الطلب</span>
-            <button type="button" class="order-btn" data-product="كعكة عيد الميلاد">اطلب الآن</button>
-          </div>
-        </div>
-      </article>
-
-      <article class="product-card" data-category="bastila" data-name="بسطيلة بسطيلات">
-        <div class="product-image">
-          <img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85" alt="بسطيلة" loading="lazy">
-        </div>
-        <div class="product-info">
-          <span class="product-category">البسطيلة</span>
-          <h3>البسطيلات</h3>
-          <p>بسطيلات شهية لمائدتكم ومناسباتكم الخاصة.</p>
-          <div class="product-bottom">
-            <span class="price-note">الثمن حسب الطلب</span>
-            <button type="button" class="order-btn" data-product="البسطيلات">اطلب الآن</button>
-          </div>
-        </div>
-      </article>
-
-      <article class="product-card" data-category="briouat" data-name="بريوات بريوات">
-        <div class="product-image">
-          <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=85" alt="بريوات" loading="lazy">
-        </div>
-        <div class="product-info">
-          <span class="product-category">البريوات</span>
-          <h3>البريوات</h3>
-          <p>بريوات لذيذة بتقديم أنيق يناسب موائدكم.</p>
-          <div class="product-bottom">
-            <span class="price-note">الثمن حسب الطلب</span>
-            <button type="button" class="order-btn" data-product="البريوات">اطلب الآن</button>
-          </div>
-        </div>
-      </article>
-
-      <div class="no-results" id="noResults">
-        لم يتم العثور على أي منتج. جرب البحث بكلمة أخرى.
-      </div>
-
+      <div class="no-results" id="noResults" style="display:block">جاري تحميل المنتجات...</div>
     </div>
   </div>
 </section>
@@ -1870,9 +1808,9 @@ function escapeHTML(value) {
 }
 function formatProductPrice(value) {
   const price = String(value ?? '').trim();
-  if (!price) return 'الثمن حسب الطلب';
-  if (/^\d+(?:[.,]\d+)?$/.test(price)) return `${price} DH`;
-  return price;
+  if (!price) return 'يرجى الاستفسار عن الثمن';
+  if (/^\d+(?:[.,]\d+)?$/.test(price)) return `ابتداءً من ${price} DH`;
+  return `ابتداءً من ${price}`;
 }
 function renderPriceBlock(p) {
   const oldPrice = String(p.price ?? '').trim();
@@ -1897,10 +1835,10 @@ function renderPublicProducts(rows) {
     const bHasDiscount = String(b.discount_price ?? '').trim() !== '';
     return Number(bHasDiscount) - Number(aHasDiscount);
   });
-  if (!safeRows.length) { productGrid.innerHTML = '<div class="no-results" style="display:block">لا توجد منتجات حالياً.</div>'; return; }
+  if (!safeRows.length) { productGrid.innerHTML = '<div class="no-results" style="display:block">لا توجد منتجات في هذا القسم حالياً.</div>'; return; }
   productGrid.innerHTML = safeRows.map(p => `
     <article class="product-card" data-category="${escapeHTML(p.category || 'other')}" data-name="${escapeHTML(p.name)}">
-      <div class="product-image"><img src="${escapeHTML(p.image_url || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=85')}" alt="${escapeHTML(p.name)}" loading="lazy">${p.discount_price ? `<span class="discount-badge">${escapeHTML(discountLabel(p))}</span>` : ''} </div>
+      <div class="product-image">${p.image_url ? `<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy">` : `<div class="product-image-placeholder" role="img" aria-label="لا توجد صورة لهذا المنتج">الصورة غير متوفرة</div>`}${p.discount_price ? `<span class="discount-badge">${escapeHTML(discountLabel(p))}</span>` : ''}</div>
       <div class="product-info"><span class="product-category">${categoryLabel(p.category, p.name)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.description || '')}</p>
       <div class="product-bottom">${renderPriceBlock(p)}<button type="button" class="order-btn" data-product="${escapeHTML(p.name)}">اطلب الآن</button></div></div>
     </article>`).join('');
@@ -1908,9 +1846,16 @@ function renderPublicProducts(rows) {
   filterProducts();
 }
 async function loadPublicProducts() {
-  if (!sb) return; // تبقى المنتجات الأصلية ظاهرة إلى حين ربط بيانات Supabase.
+  if (!sb) {
+    if (productGrid) productGrid.innerHTML = '<div class="no-results" style="display:block">تعذر تحميل المنتجات حالياً. المرجو المحاولة لاحقاً.</div>';
+    return;
+  }
   const { data, error } = await sb.from('products').select('*').order('created_at', {ascending:false});
-  if (error) { console.error('Products load:', error.message); return; }
+  if (error) {
+    console.error('Products load:', error.message);
+    if (productGrid) productGrid.innerHTML = '<div class="no-results" style="display:block">تعذر تحميل المنتجات حالياً. المرجو المحاولة لاحقاً.</div>';
+    return;
+  }
   managedProducts = data || [];
   renderPublicProducts(managedProducts);
 }
