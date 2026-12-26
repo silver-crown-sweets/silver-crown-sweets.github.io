@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>إدارة SILVER CROWN SWEETS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:#11171d;color:#eef2f5;font-family:Cairo,Arial,sans-serif;padding:28px 14px}
+    .wrap{width:min(900px,100%);margin:auto}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+    .brand{font-family:Georgia,serif;font-weight:700;letter-spacing:.08em;color:#f4f6f8}
+    a{color:#d9e0e6}
+    .panel{background:#202830;border:1px solid #65717c;border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 14px 40px #0004}
+    h1,h2,h3{margin:0 0 12px}
+    p{line-height:1.8;color:#c3cbd3}
+    label{display:block;margin:10px 0 6px}
+    input,select,textarea{width:100%;min-width:0;background:#11171d;color:#f1f4f7;border:1px solid #65717c;border-radius:9px;padding:12px;font:inherit;font-size:16px}
+    button{border:1px solid #aebac4;border-radius:9px;background:#c5ccd3;color:#151a20;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+    button.secondary{background:#202830;color:#f1f4f7}
+    button.danger{background:#652b32;border-color:#a95a63;color:#fff}
+    button:disabled{opacity:.55;cursor:wait}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .wide{grid-column:1/-1}
+    .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .row .grow{flex:1;min-width:0}
+    .item{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #48535d}
+    .item img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#111}
+    .item .details{flex:1;min-width:140px;overflow-wrap:anywhere}
+    .muted{font-size:13px;color:#b6c0ca}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .message{min-height:24px;color:#dce4eb;font-size:14px;overflow-wrap:anywhere}
+    [hidden]{display:none!important}
+    @media(max-width:600px){body{padding:18px 10px}.panel{padding:16px}.grid{grid-template-columns:1fr}.wide{grid-column:1}.item{align-items:flex-start}.item .details{min-width:calc(100% - 84px)}.actions{width:100%}.actions button{flex:1}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand">SILVER CROWN SWEETS · ADMIN</div>
+      <a href="./">العودة إلى الموقع</a>
+    </header>
+
+    <section class="panel" id="loginBox">
+      <h1>دخول الإدارة</h1>
+      <p>هذه الصفحة مخصصة لصاحب الموقع. لا يمكن تعديل المنتجات أو التقييمات إلا بحساب الإدارة المصرح به.</p>
+      <form id="loginForm">
+        <label for="email">البريد الإلكتروني</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">كلمة السر</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button id="loginButton" type="submit" style="width:100%;margin-top:14px">دخول</button>
+      </form>
+      <p class="message" id="loginMessage" role="status"></p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="panel">
+        <div class="row">
+          <div class="grow"><h1>لوحة الإدارة</h1><p>إضافة وتعديل المنتجات ومراجعة تقييمات الزبائن.</p></div>
+          <button id="logoutButton" class="secondary" type="button">تسجيل الخروج</button>
+        </div>
+      </div>
+
+      <section class="panel">
+        <h2 id="formTitle">إضافة منتج جديد</h2>
+        <form id="productForm" class="grid">
+          <input id="productName" required maxlength="100" placeholder="اسم المنتج">
+          <select id="productCategory" required>
+            <option value="birthday">كعكات أعياد الميلاد</option>
+            <option value="moroccan">الحلويات المغربية</option>
+            <option value="small_sweets">الدونات والحلويات الصغيرة</option>
+            <option value="occasions">كعكات المناسبات والأعراس</option>
+            <option value="moroccan_savory">المعجنات والمملحات المغربية</option>
+            <option value="offers">أفضل العروض</option>
+          </select>
+          <input id="productPrice" required maxlength="120" placeholder="الثمن (مثال: 150 أو 150DH/1kg)">
+          <input id="discountPrice" maxlength="120" placeholder="ثمن التخفيض (اختياري)">
+          <input id="productImage" type="file" accept="image/jpeg,image/png,image/webp">
+          <textarea id="productDescription" class="wide" maxlength="500" rows="3" placeholder="وصف المنتج"></textarea>
+          <button id="saveProduct" class="wide" type="submit">حفظ المنتج</button>
+          <button id="cancelEdit" class="wide secondary" type="button" hidden>إلغاء التعديل</button>
+        </form>
+        <p class="message" id="productMessage" role="status"></p>
+      </section>
+
+      <section class="panel">
+        <h2>المنتجات الحالية</h2>
+        <div id="productList"></div>
+      </section>
+
+      <section class="panel">
+        <h2>تقييمات الزبائن التي تنتظر المراجعة</h2>
+        <div id="reviewList"></div>
+      </section>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  (() => {
+    'use strict';
+    const SUPABASE_URL = 'https://zspzfaultwsnrhcfapbh.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_kdhxybQ2u1GeQdBAuXYlXQ_s8v417dk';
+    const ADMIN_UID = '983dbb68-22ca-4f60-b5ae-4f141fa7a916';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const el = id => document.getElementById(id);
+    const loginBox = el('loginBox');
+    const dashboard = el('dashboard');
+    const loginMessage = el('loginMessage');
+    const productMessage = el('productMessage');
+    let products = [];
+    let editingId = null;
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function categoryName(value) {
+      const labels = {birthday:'كعكات أعياد الميلاد',moroccan:'الحلويات المغربية',small_sweets:'الدونات والحلويات الصغيرة',occasions:'كعكات المناسبات والأعراس',moroccan_savory:'المعجنات والمملحات المغربية',offers:'أفضل العروض'};
+      return labels[value] || value || 'منتجات أخرى';
+    }
+    function setMessage(node, value) { node.textContent = value || ''; }
+
+    async function loadProducts() {
+      const result = await sb.from('products').select('*').order('created_at',{ascending:false});
+      if (result.error) throw result.error;
+      products = result.data || [];
+      el('productList').innerHTML = products.map(p =>
+        '<div class="item">' +
+          (p.image_url ? '<img src="' + escapeHTML(p.image_url) + '" alt="">' : '') +
+          '<div class="details"><strong>' + escapeHTML(p.name) + '</strong>' +
+          '<div class="muted">' + escapeHTML(categoryName(p.category)) + '</div>' +
+          '<div class="muted">' + escapeHTML(p.discount_price ? p.price + ' DH ← ' + p.discount_price + ' DH' : p.price) + '</div></div>' +
+          '<div class="actions"><button class="secondary" type="button" data-edit="' + escapeHTML(p.id) + '">تعديل</button>' +
+          '<button class="danger" type="button" data-delete="' + escapeHTML(p.id) + '">حذف</button></div></div>'
+      ).join('') || '<p>لا توجد منتجات حالياً.</p>';
+    }
+
+    async function loadReviews() {
+      const result = await sb.from('customer_ratings')
+        .select('id,stars,comment,created_at,reviewer_name,reviewer_address,status')
+        .eq('status','pending').order('created_at',{ascending:false});
+      if (result.error) throw result.error;
+      const rows = result.data || [];
+      el('reviewList').innerHTML = rows.map(r =>
+        '<div class="item"><div class="details"><strong>' + escapeHTML(r.reviewer_name || 'زبون') +
+        '</strong><div class="muted">' + escapeHTML(r.reviewer_address || '') + '</div>' +
+        '<div>' + '★'.repeat(Math.max(0,Math.min(5,Number(r.stars)||0))) + '</div><p>' +
+        escapeHTML(r.comment) + '</p></div><div class="actions">' +
+        '<button type="button" data-review-action="approved" data-review-id="' + escapeHTML(r.id) + '">نشر</button>' +
+        '<button type="button" class="secondary" data-review-action="rejected" data-review-id="' + escapeHTML(r.id) + '">رفض</button>' +
+        '<button type="button" class="danger" data-review-delete="' + escapeHTML(r.id) + '">حذف</button></div></div>'
+      ).join('') || '<p>ما كاين حتى تقييم كيتسنى المراجعة.</p>';
+    }
+
+    async function refreshDashboard() {
+      try {
+        await Promise.all([loadProducts(),loadReviews()]);
+      } catch (error) {
+        setMessage(productMessage,'تعذر تحميل البيانات: ' + (error.message || 'خطأ غير معروف'));
+      }
+    }
+
+    async function applySession(session) {
+      if (!session) {
+        loginBox.hidden = false;
+        dashboard.hidden = true;
+        return;
+      }
+      if (session.user.id !== ADMIN_UID) {
+        await sb.auth.signOut();
+        loginBox.hidden = false;
+        dashboard.hidden = true;
+        setMessage(loginMessage,'هذا الحساب غير مصرح له بالدخول إلى لوحة الإدارة.');
+        return;
+      }
+      loginBox.hidden = true;
+      dashboard.hidden = false;
+      await refreshDashboard();
+    }
+
+    el('loginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = el('loginButton');
+      button.disabled = true;
+      setMessage(loginMessage,'جارٍ التحقق من بيانات الدخول...');
+      try {
+        const result = await sb.auth.signInWithPassword({email:el('email').value.trim(),password:el('password').value});
+        if (result.error) throw result.error;
+        await applySession(result.data.session);
+      } catch (error) {
+        setMessage(loginMessage,'تعذر الدخول. تأكد من البريد الإلكتروني وكلمة السر.');
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    el('logoutButton').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      editingId = null;
+      el('productForm').reset();
+      loginBox.hidden = false;
+      dashboard.hidden = true;
+      setMessage(loginMessage,'تم تسجيل الخروج.');
+    });
+
+    el('productForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = el('saveProduct');
+      button.disabled = true;
+      setMessage(productMessage,'جارٍ حفظ المنتج...');
+      try {
+        const existing = products.find(p => String(p.id) === String(editingId));
+        const file = el('productImage').files[0];
+        if (!existing && !file) throw new Error('خاصك تختار صورة حقيقية للمنتج.');
+        let imageUrl = existing ? existing.image_url : null;
+        if (file) {
+          if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('اختار صورة JPG أو PNG أو WebP.');
+          if (file.size > 5 * 1024 * 1024) throw new Error('حجم الصورة خاصو يكون أقل من 5MB.');
+          const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+          const path = Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
+          const upload = await sb.storage.from('product-images').upload(path,file,{upsert:false,contentType:file.type});
+          if (upload.error) throw upload.error;
+          imageUrl = sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+        }
+        const payload = {
+          name:el('productName').value.trim(),
+          category:el('productCategory').value,
+          price:el('productPrice').value.trim(),
+          discount_price:el('discountPrice').value.trim() || null,
+          description:el('productDescription').value.trim(),
+          image_url:imageUrl
+        };
+        const result = editingId
+          ? await sb.from('products').update(payload).eq('id',editingId)
+          : await sb.from('products').insert(payload);
+        if (result.error) throw result.error;
+        editingId = null;
+        el('productForm').reset();
+        el('formTitle').textContent = 'إضافة منتج جديد';
+        el('cancelEdit').hidden = true;
+        setMessage(productMessage,'تحفظ المنتج بنجاح.');
+        await loadProducts();
+      } catch (error) {
+        setMessage(productMessage,'ما قدرناش نحفظو: ' + (error.message || 'خطأ غير معروف'));
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    el('cancelEdit').addEventListener('click', () => {
+      editingId = null;
+      el('productForm').reset();
+      el('formTitle').textContent = 'إضافة منتج جديد';
+      el('cancelEdit').hidden = true;
+      setMessage(productMessage,'تم إلغاء التعديل.');
+    });
+
+    el('productList').addEventListener('click', async event => {
+      const editButton = event.target.closest('[data-edit]');
+      const deleteButton = event.target.closest('[data-delete]');
+      if (editButton) {
+        const p = products.find(item => String(item.id) === editButton.dataset.edit);
+        if (!p) return;
+        editingId = p.id;
+        el('productName').value = p.name || '';
+        el('productCategory').value = p.category || 'small_sweets';
+        el('productPrice').value = p.price || '';
+        el('discountPrice').value = p.discount_price || '';
+        el('productDescription').value = p.description || '';
+        el('productImage').value = '';
+        el('formTitle').textContent = 'تعديل المنتج: ' + p.name;
+        el('cancelEdit').hidden = false;
+        setMessage(productMessage,'يمكنك اختيار صورة جديدة أو الاحتفاظ بالصورة الحالية.');
+        window.scrollTo({top:0,behavior:'smooth'});
+      }
+      if (deleteButton) {
+        if (!window.confirm('واش متأكد بغيتي تحذف هاد المنتج؟')) return;
+        deleteButton.disabled = true;
+        const result = await sb.from('products').delete().eq('id',deleteButton.dataset.delete);
+        if (result.error) setMessage(productMessage,'تعذر الحذف: ' + result.error.message);
+        else { setMessage(productMessage,'تم حذف المنتج.'); await loadProducts(); }
+      }
+    });
+
+    el('reviewList').addEventListener('click', async event => {
+      const action = event.target.closest('[data-review-action]');
+      const remove = event.target.closest('[data-review-delete]');
+      if (action) {
+        action.disabled = true;
+        const result = await sb.from('customer_ratings').update({status:action.dataset.reviewAction}).eq('id',action.dataset.reviewId);
+        if (result.error) setMessage(productMessage,'تعذر تحديث التقييم: ' + result.error.message);
+        else { setMessage(productMessage,'تم تحديث حالة التقييم.'); await loadReviews(); }
+      }
+      if (remove) {
+        if (!window.confirm('واش متأكد بغيتي تحذف هاد التقييم؟')) return;
+        remove.disabled = true;
+        const result = await sb.from('customer_ratings').delete().eq('id',remove.dataset.reviewDelete);
+        if (result.error) setMessage(productMessage,'تعذر حذف التقييم: ' + result.error.message);
+        else { setMessage(productMessage,'تم حذف التقييم.'); await loadReviews(); }
+      }
+    });
+
+    sb.auth.getSession().then(({data,error}) => {
+      if (error) { setMessage(loginMessage,'تعذر التحقق من الجلسة.'); return; }
+      applySession(data.session);
+    });
+    sb.auth.onAuthStateChange((_event,session) => {
+      setTimeout(() => applySession(session),0);
+    });
+  })();
+  </script>
+</body>
+</html>
