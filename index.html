@@ -1724,17 +1724,21 @@ function categoryLabel(category, productName = '') {
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
-function formatProductPrice(value) {
+function formatPriceValue(value) {
   const price = String(value ?? '').trim();
   if (!price) return 'يرجى الاستفسار عن الثمن';
-  if (/^\d+(?:[.,]\d+)?$/.test(price)) return `ابتداءً من ${price} DH`;
-  return `ابتداءً من ${price}`;
+  if (/^\d+(?:[.,]\d+)?$/.test(price)) return `${price} DH`;
+  return price;
+}
+function formatProductPrice(value) {
+  const price = formatPriceValue(value);
+  return price === 'يرجى الاستفسار عن الثمن' ? price : `ابتداءً من ${price}`;
 }
 function renderPriceBlock(p) {
   const oldPrice = String(p.price ?? '').trim();
   const salePrice = String(p.discount_price ?? '').trim();
   if (!salePrice) return `<span class="price-note">${escapeHTML(formatProductPrice(oldPrice))}</span>`;
-  return `<span class="discount-prices"><span class="discount-old">${escapeHTML(formatProductPrice(oldPrice))}</span><strong class="discount-new">${escapeHTML(formatProductPrice(salePrice))}</strong></span>`;
+  return `<span class="discount-prices"><span class="discount-old">${escapeHTML(formatPriceValue(oldPrice))}</span><strong class="discount-new">${escapeHTML(formatPriceValue(salePrice))}</strong></span>`;
 }
 function discountLabel(p) {
   const readAmount = value => {
