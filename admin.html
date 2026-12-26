@@ -304,19 +304,20 @@
     });
 
     el('reviewList').addEventListener('click', async event => {
-      const edit = event.target.closest('[data-review-edit]');
-      const action = event.tar      if (action) {
+      const action = event.target.closest('[data-review-action]');
+      const remove = event.target.closest('[data-review-delete]');
+      if (action) {
         action.disabled = true;
         const result = await sb.from('customer_ratings').update({status:action.dataset.reviewAction}).eq('id',action.dataset.reviewId).select('id').maybeSingle();
-        if (result.error) setMessage(productMessage,'تعذر تحديث التقييم: ' + result.error.message);
-        else if (!result.data) setMessage(productMessage,'لم يتم تغيير التقييم. تأكد من صلاحية حساب الإدارة ثم أعد المحاولة.');
+        if (result.error) { setMessage(productMessage,'تعذر تحديث التقييم: ' + result.error.message); action.disabled = false; }
+        else if (!result.data) { setMessage(productMessage,'لم يتم تغيير التقييم. تأكد من صلاحية حساب الإدارة ثم أعد المحاولة.'); action.disabled = false; }
         else { setMessage(productMessage,action.dataset.reviewAction === 'approved' ? 'تم نشر التقييم بنجاح.' : 'تم رفض التقييم.'); await loadReviews(); }
       }
       if (remove) {
         if (!window.confirm('واش متأكد بغيتي تحذف هاد التقييم؟')) return;
         remove.disabled = true;
         const result = await sb.from('customer_ratings').delete().eq('id',remove.dataset.reviewDelete);
-        if (result.error) setMessage(productMessage,'تعذر حذف التقييم: ' + result.error.message);
+        if (result.error) { setMessage(productMessage,'تعذر حذف التقييم: ' + result.error.message); remove.disabled = false; }
         else { setMessage(productMessage,'تم حذف التقييم.'); await loadReviews(); }
       }
     });
